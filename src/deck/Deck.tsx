@@ -68,11 +68,13 @@ export const Deck = () => {
       <button
         aria-label="Previous slide"
         onClick={prev}
+        disabled={index === 0}
         style={{ ...edgeZone, left: 0, cursor: index > 0 ? "pointer" : "default" }}
       />
       <button
         aria-label="Next slide"
         onClick={next}
+        disabled={index === registry.length - 1}
         style={{ ...edgeZone, right: 0, cursor: index < registry.length - 1 ? "pointer" : "default" }}
       />
     </div>
