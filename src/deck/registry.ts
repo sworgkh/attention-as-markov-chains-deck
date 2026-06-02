@@ -3,6 +3,7 @@ import { Slide0Title } from "../slides/Slide0Title";
 import { Slide1Attention } from "../slides/Slide1Attention";
 import { Slide2BlindSpot } from "../slides/Slide2BlindSpot";
 import { Slide3Reframe } from "../slides/Slide3Reframe";
+import { Slide4Flow } from "../slides/Slide4Flow";
 
 /**
  * Ordered deck. Single source of truth for both the Player deck and Remotion
@@ -41,5 +42,13 @@ export const registry: SlideEntry[] = [
     durationInFrames: 400,
     // 1) row strip  2) Σ=1  3) bars  4) walker hops  5) chased's arrows  6) full chain ⇄ matrix
     stops: [50, 110, 160, 250, 310, 388],
+  },
+  {
+    id: "s4-flow",
+    title: "Follow the flow",
+    component: Slide4Flow,
+    durationInFrames: 385,
+    // 1) n=1 start  2) step & wobble  3) plateau + settled  4) noise vs structure
+    stops: [50, 160, 260, 370],
   },
 ];
