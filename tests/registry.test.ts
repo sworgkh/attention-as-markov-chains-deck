@@ -18,4 +18,15 @@ describe("registry", () => {
       expect(entry.title.length).toBeGreaterThan(0);
     }
   });
+
+  it("every entry has valid stops: non-empty, ascending, within [0, duration]", () => {
+    for (const entry of registry) {
+      expect(entry.stops.length).toBeGreaterThan(0);
+      for (let i = 0; i < entry.stops.length; i++) {
+        expect(entry.stops[i]).toBeGreaterThanOrEqual(0);
+        expect(entry.stops[i]).toBeLessThanOrEqual(entry.durationInFrames);
+        if (i > 0) expect(entry.stops[i]).toBeGreaterThan(entry.stops[i - 1]);
+      }
+    }
+  });
 });
