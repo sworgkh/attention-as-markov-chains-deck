@@ -2,6 +2,7 @@ import type { SlideEntry } from "./types";
 import { Slide0Title } from "../slides/Slide0Title";
 import { Slide1Attention } from "../slides/Slide1Attention";
 import { Slide2BlindSpot } from "../slides/Slide2BlindSpot";
+import { Slide3Reframe } from "../slides/Slide3Reframe";
 
 /**
  * Ordered deck. Single source of truth for both the Player deck and Remotion
@@ -32,5 +33,13 @@ export const registry: SlideEntry[] = [
     durationInFrames: 250,
     // 1) graph appears  2) naïve count → crossed out  3) recursive flow  4) morph to tokens
     stops: [50, 115, 180, 235],
+  },
+  {
+    id: "s3-reframe",
+    title: "Softmax is a Markov chain",
+    component: Slide3Reframe,
+    durationInFrames: 400,
+    // 1) row strip  2) Σ=1  3) bars  4) walker hops  5) chased's arrows  6) full chain ⇄ matrix
+    stops: [50, 110, 160, 250, 310, 388],
   },
 ];
