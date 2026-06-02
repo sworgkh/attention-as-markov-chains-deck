@@ -8,8 +8,48 @@ import { colors, fonts } from "../theme";
 export const Deck = () => {
   const { slide, stop, mode, seq, next, prev } = useDeckNavigation(registry);
   const playerRef = useRef<PlayerRef>(null);
-  // When set, the player pauses as soon as playback reaches this frame.
-  const pauseAtRef = useRef<number | null>(null);
+  const rafRef = useRef<number>(0);
+  // The frame currently shown. We scrub the Player to this via seekTo() — we
+  // never call play(), so there is no browser-autoplay-policy dependency and
+  // playback is fully deterministic (works on load and in the static build).
+  const shownFrameRef = useRef(0);
+
+  const entry = registry[slide];
+  const targetFrame = entry ? entry.stops[Math.min(stop, entry.stops.length - 1)] : 0;
+
+  // Reset to frame 0 when the slide (and thus the Player instance, via key) changes.
+  useEffect(() => {
+    shownFrameRef.current = 0;
+    playerRef.current?.seekTo(0);
+  }, [slide]);
+
+  // Realize each transition: tween the frame forward in real time, or seek instantly.
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    cancelAnimationFrame(rafRef.current);
+
+    const from = shownFrameRef.current;
+    const to = targetFrame;
+    if (mode === "seek" || to <= from) {
+      shownFrameRef.current = to;
+      player.seekTo(to);
+      return;
+    }
+
+    const startedAt = performance.now();
+    const durationMs = ((to - from) / FPS) * 1000;
+    const tick = (now: number) => {
+      const t = durationMs <= 0 ? 1 : Math.min(1, (now - startedAt) / durationMs);
+      const frame = Math.round(from + (to - from) * t);
+      shownFrameRef.current = frame;
+      player.seekTo(frame);
+      if (t < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+    // seq forces this to run on every accepted transition, even to the same stop.
+  }, [slide, stop, mode, seq, targetFrame]);
 
   if (registry.length === 0) {
     return (
@@ -19,42 +59,8 @@ export const Deck = () => {
     );
   }
 
-  const entry = registry[slide];
-  const targetFrame = entry.stops[Math.min(stop, entry.stops.length - 1)];
   const atStart = slide === 0 && stop === 0;
   const atEnd = slide === registry.length - 1 && stop === entry.stops.length - 1;
-
-  // Pause-at-marker watcher. Re-bound whenever the slide (and thus the Player
-  // instance, via key) changes.
-  useEffect(() => {
-    const player = playerRef.current;
-    if (!player) return;
-    const onFrame = () => {
-      const target = pauseAtRef.current;
-      if (target != null && player.getCurrentFrame() >= target) {
-        player.pause();
-        player.seekTo(target);
-        pauseAtRef.current = null;
-      }
-    };
-    player.addEventListener("frameupdate", onFrame);
-    return () => player.removeEventListener("frameupdate", onFrame);
-  }, [slide]);
-
-  // Realize each navigation transition: play toward the target stop, or seek.
-  useEffect(() => {
-    const player = playerRef.current;
-    if (!player) return;
-    if (mode === "seek") {
-      pauseAtRef.current = null;
-      player.pause();
-      player.seekTo(targetFrame);
-    } else {
-      pauseAtRef.current = targetFrame;
-      player.play();
-    }
-    // seq forces this to run on every accepted transition, even to the same stop.
-  }, [slide, stop, mode, seq, targetFrame]);
 
   return (
     <div style={{ width: "100%", height: "100%", position: "relative", background: colors.bg }}>
