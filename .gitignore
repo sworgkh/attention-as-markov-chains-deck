@@ -10,3 +10,6 @@ vite.config.d.ts
 
 # Playwright MCP verification artifacts
 .playwright-mcp/
+
+# Remotion still/render outputs
+out/
