@@ -4,6 +4,10 @@ import { Slide1Attention } from "../slides/Slide1Attention";
 import { Slide2BlindSpot } from "../slides/Slide2BlindSpot";
 import { Slide3Reframe } from "../slides/Slide3Reframe";
 import { Slide4Flow } from "../slides/Slide4Flow";
+import { Slide5TokenRank } from "../slides/Slide5TokenRank";
+import { Slide6Payoff } from "../slides/Slide6Payoff";
+import { Slide7Limits } from "../slides/Slide7Limits";
+import { Slide8BigIdea } from "../slides/Slide8BigIdea";
 
 /**
  * Ordered deck. Single source of truth for both the Player deck and Remotion
@@ -50,5 +54,37 @@ export const registry: SlideEntry[] = [
     durationInFrames: 385,
     // 1) n=1 start  2) step & wobble  3) plateau + settled  4) noise vs structure
     stops: [50, 160, 260, 370],
+  },
+  {
+    id: "s5-tokenrank",
+    title: "TokenRank",
+    component: Slide5TokenRank,
+    durationInFrames: 380,
+    // 1) name it  2) re-sort overtaking  3) why (recursion)  4) PageRank→TokenRank
+    stops: [60, 190, 300, 370],
+  },
+  {
+    id: "s6-payoff",
+    title: "So what? Zero retraining",
+    component: Slide6Payoff,
+    durationInFrames: 360,
+    // 1) segmentation  2) generation  3) heads  4) "0 parameters trained"
+    stops: [70, 160, 250, 345],
+  },
+  {
+    id: "s7-limits",
+    title: "Limitations",
+    component: Slide7Limits,
+    durationInFrames: 260,
+    // 1) square only  2) λ₂ expensive  3) gains scale with structure
+    stops: [60, 150, 245],
+  },
+  {
+    id: "s8-bigidea",
+    title: "The big idea",
+    component: Slide8BigIdea,
+    durationInFrames: 245,
+    // 1) glance→  2) walk→  3) meaning + ranking
+    stops: [60, 140, 235],
   },
 ];
