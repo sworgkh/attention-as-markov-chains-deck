@@ -13,4 +13,12 @@ export interface SlideEntry {
   component: ComponentType<SlideProps>;
   /** Length of the slide's timeline in frames (at FPS). */
   durationInFrames: number;
+  /**
+   * Click-driven "beats": the frames at which playback pauses, in ascending
+   * order, each within [0, durationInFrames]. The deck plays the timeline
+   * forward to the next stop on Space/→ and pauses there. Entering the slide
+   * plays from frame 0 to stops[0]. A single-stop slide behaves like a simple
+   * play-then-hold. Must contain at least one stop.
+   */
+  stops: number[];
 }

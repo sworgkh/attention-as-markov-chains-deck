@@ -1,8 +1,5 @@
 import type { SlideEntry } from "./types";
-import { FPS } from "../constants";
 import { Slide0Title } from "../slides/Slide0Title";
-
-const sec = (s: number) => Math.round(s * FPS);
 
 /**
  * Ordered deck. Single source of truth for both the Player deck and Remotion
@@ -10,5 +7,12 @@ const sec = (s: number) => Math.round(s * FPS);
  * grows as each slide is implemented and approved.
  */
 export const registry: SlideEntry[] = [
-  { id: "s0-title", title: "Title", component: Slide0Title, durationInFrames: sec(15) },
+  {
+    id: "s0-title",
+    title: "Title",
+    component: Slide0Title,
+    durationInFrames: 165,
+    // One beat: entering plays the full title reveal (0→150) and holds.
+    stops: [150],
+  },
 ];
