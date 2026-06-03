@@ -43,24 +43,25 @@ export const SlideBuild = () => {
   const flow = (frame % 60) / 60; // looping upward flow
   const glow = clampI(frame, [88, 112], [0, 1]); // focus attention sub-layer lights up
   const zoom = easeBoth(frame, [126, 192], [0, 1]); // focus block grows / stack recedes
-  const qkvIn = clampI(frame, [166, 222], [0, 1]); // Q·Kᵀ → softmax
-  const heatIn = clampI(frame, [248, 306], [0, 1]); // the matrix materializes (with words)
-  const rowSumIn = clampI(frame, [322, 366], [0, 1]); // "every row sums to 1"
-  const fan = easeBoth(frame, [392, 460], [0, 1]); // heatmap → 4 heads
-  const lambdaIn = clampI(frame, [464, 488], [0, 1]);
-  const weightsIn = clampI(frame, [512, 552], [0, 1]); // λ₂ bars grow
-  const fuse = easeBoth(frame, [560, 612], [0, 1]); // heads flow inward → one grid
+  const qkvIn = clampI(frame, [166, 210], [0, 1]); // Q/K/V container
+  // softmax fully reveals and HOLDS at stop2 (264) before the matrix forms
+  const heatIn = clampI(frame, [280, 338], [0, 1]); // the matrix materializes (with words)
+  const rowSumIn = clampI(frame, [350, 392], [0, 1]); // "every row sums to 1"
+  const fan = easeBoth(frame, [414, 482], [0, 1]); // heatmap → 4 heads
+  const lambdaIn = clampI(frame, [486, 510], [0, 1]);
+  const weightsIn = clampI(frame, [536, 576], [0, 1]); // λ₂ bars grow
+  const fuse = easeBoth(frame, [582, 634], [0, 1]); // heads flow inward → one grid
 
   // camera: subtle life-drift only (the "zoom" is the block growing)
-  const camScale = 1 + easeBoth(frame, [126, 612], [0, 0.06]);
+  const camScale = 1 + easeBoth(frame, [126, 634], [0, 0.06]);
 
   // captions (one idea per waypoint)
   const captions: Array<{ text: string; win: number[] }> = [
     { text: "One input · many layers.", win: [14, 36, 118, 130] },
-    { text: "Inside one layer sits attention: Q·Kᵀ, then softmax.", win: [134, 156, 238, 250] },
-    { text: "The result is a matrix — and after softmax, every row sums to 1.", win: [252, 274, 374, 388] },
-    { text: "And a layer isn't one matrix — it's several heads, parallel lenses.", win: [398, 420, 500, 514] },
-    { text: "Weight each head by how 'sticky' it is (λ₂) → one grid.", win: [560, 582, 700, 720] },
+    { text: "Inside one layer sits attention: Q·Kᵀ, then softmax.", win: [134, 156, 256, 268] },
+    { text: "The result is a matrix — and after softmax, every row sums to 1.", win: [284, 306, 400, 414] },
+    { text: "And a layer isn't one matrix — it's several heads, parallel lenses.", win: [420, 442, 524, 538] },
+    { text: "Weight each head by how 'sticky' it is (λ₂) → one grid.", win: [582, 604, 720, 740] },
   ];
 
   return (
@@ -138,7 +139,7 @@ export const SlideBuild = () => {
               { l: "K", w: "key", g: "what each token offers" },
               { l: "V", w: "value", g: "what it passes on" },
             ].map((it, i) => {
-              const a = clampI(frame, [172 + i * 17, 172 + i * 17 + 26], [0, 1]);
+              const a = clampI(frame, [168 + i * 16, 168 + i * 16 + 26], [0, 1]);
               return (
                 <div key={it.l} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: 150, opacity: a, transform: `translateY(${(1 - a) * 16}px)` }}>
                   <div style={{ width: 64, height: 140, borderRadius: 10, background: "rgba(91,140,255,0.12)", border: `1px solid rgb(${HEAT})`, display: "grid", placeItems: "center", fontFamily: fonts.mono, fontSize: 36, fontWeight: 800, color: `rgb(${HEAT})` }}>{it.l}</div>
@@ -147,7 +148,7 @@ export const SlideBuild = () => {
                 </div>
               );
             })}
-            <div style={{ alignSelf: "center", marginTop: 50, fontFamily: fonts.mono, fontSize: 26, color: colors.textSecondary, opacity: clampI(frame, [224, 244], [0, 1]) }}>
+            <div style={{ alignSelf: "center", marginTop: 50, fontFamily: fonts.mono, fontSize: 26, color: colors.textSecondary, opacity: clampI(frame, [232, 256], [0, 1]) }}>
               → Q·Kᵀ → <span style={{ color: `rgb(${HEAT})` }}>softmax</span>
             </div>
           </div>
