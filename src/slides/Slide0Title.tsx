@@ -140,15 +140,26 @@ export const Slide0Title = () => {
         <sup>*</sup> equal contribution
       </p>
 
+      {/* Presenter (this talk) */}
+      <div style={{ ...fadeUp(frame, 116), marginTop: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+        <div style={{ width: 80, height: 1, background: colors.border, marginBottom: 14 }} />
+        <div style={{ fontSize: type.h3, fontWeight: 700 }}>
+          Presented by <span style={{ color: colors.accent }}>Evgeny Alterman</span>
+        </div>
+        <div style={{ fontSize: type.small, color: colors.textSecondary }}>
+          Graduate Seminar · Advanced AI Algorithms
+        </div>
+      </div>
+
       {/* Venue / date */}
-      <p style={{ ...fadeUp(frame, 116), fontSize: type.small, color: colors.textSecondary, marginTop: 40 }}>
+      <p style={{ ...fadeUp(frame, 128), fontSize: type.small, color: colors.textSecondary, marginTop: 28 }}>
         Preprint (under review) · arXiv:2507.17657v2 · Oct 2025
       </p>
 
       {/* Links */}
       <div
         style={{
-          ...fadeUp(frame, 132),
+          ...fadeUp(frame, 140),
           display: "flex",
           gap: 36,
           marginTop: 18,
@@ -165,7 +176,7 @@ export const Slide0Title = () => {
       </div>
 
       {/* Figure attribution */}
-      <p style={{ ...fadeUp(frame, 142), fontSize: type.caption, color: colors.textMuted, marginTop: 28 }}>
+      <p style={{ ...fadeUp(frame, 150), fontSize: type.caption, color: colors.textMuted, marginTop: 28 }}>
         Figures © Erel et al. · reproduced for academic presentation
       </p>
     </AbsoluteFill>

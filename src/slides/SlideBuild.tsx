@@ -35,6 +35,8 @@ const HEADS = [
   { name: "noisy", cells: mk((i, j) => 0.34 + ((i * 3 + j * 7) % 4) * 0.03), lambda: 0.16 },
 ];
 const HEAD_X = [372, 744, 1116, 1488];
+const MAX_L = Math.max(...HEADS.map((h) => h.lambda)); // stickiest (cluster)
+const MIN_L = Math.min(...HEADS.map((h) => h.lambda)); // leakiest (noisy)
 
 export const SlideBuild = () => {
   const frame = useCurrentFrame();
@@ -49,19 +51,27 @@ export const SlideBuild = () => {
   const rowSumIn = clampI(frame, [350, 392], [0, 1]); // "every row sums to 1"
   const fan = easeBoth(frame, [414, 482], [0, 1]); // heatmap → 4 heads
   const lambdaIn = clampI(frame, [486, 510], [0, 1]);
-  const weightsIn = clampI(frame, [536, 576], [0, 1]); // λ₂ bars grow
-  const fuse = easeBoth(frame, [582, 634], [0, 1]); // heads flow inward → one grid
+  const weightsIn = clampI(frame, [512, 542], [0, 1]); // λ₂ bars grow (settle before the pause)
+  // NEW beat — reveal what λ₂ actually means (staggered lines), held at stop 5
+  const explainIn = clampI(frame, [566, 596], [0, 1]); // master (also drives head emphasis)
+  const lnA = clampI(frame, [566, 596], [0, 1]);
+  const lnB = clampI(frame, [598, 632], [0, 1]);
+  const lnC = clampI(frame, [634, 666], [0, 1]);
+  const fuse = easeBoth(frame, [724, 784], [0, 1]); // heads flow inward → one grid
 
   // camera: subtle life-drift only (the "zoom" is the block growing)
-  const camScale = 1 + easeBoth(frame, [126, 634], [0, 0.06]);
+  const camScale = 1 + easeBoth(frame, [126, 808], [0, 0.06]);
+
+  const chipBase = { fontSize: 21, fontWeight: 600, padding: "13px 22px", borderRadius: 12, border: "1px solid", background: colors.surface, maxWidth: 520, lineHeight: 1.35 };
 
   // captions (one idea per waypoint)
   const captions: Array<{ text: string; win: number[] }> = [
     { text: "One input · many layers.", win: [14, 36, 118, 130] },
     { text: "Inside one layer sits attention: Q·Kᵀ, then softmax.", win: [134, 156, 256, 268] },
     { text: "The result is a matrix — and after softmax, every row sums to 1.", win: [284, 306, 400, 414] },
-    { text: "And a layer isn't one matrix — it's several heads, parallel lenses.", win: [420, 442, 524, 538] },
-    { text: "Weight each head by how 'sticky' it is (λ₂) → one grid.", win: [582, 604, 720, 740] },
+    { text: "And a layer isn't one matrix — it's several heads, parallel lenses.", win: [420, 442, 542, 554] },
+    { text: "Before we fuse: what does λ₂ actually mean?", win: [560, 582, 706, 720] },
+    { text: "Weight each head by λ₂ → one grid.", win: [724, 746, 802, 820] },
   ];
 
   return (
@@ -174,12 +184,31 @@ export const SlideBuild = () => {
               <MiniHeatmap cells={h.cells} cx={x} cy={y - 30} cell={44 * sc + 0.001} gap={3} />
               {/* head label (kept well clear of the matrix top) */}
               <div style={{ position: "absolute", left: x, top: y - 190, transform: "translate(-50%,-50%)", fontSize: 22, color: h.name === "noisy" ? colors.textMuted : colors.textSecondary, opacity: (1 - fuse) }}>{h.name}</div>
-              {/* λ₂ tick + weight bar (amber = "stickiness"/importance) */}
-              <div style={{ position: "absolute", left: x, top: y + 130, transform: "translate(-50%,-50%)", fontFamily: fonts.mono, fontSize: 20, color: colors.highlight, opacity: lambdaIn * (1 - fuse) }}>λ₂ {h.lambda.toFixed(2)}</div>
+              {/* λ₂ tick + weight bar (amber = "stickiness"/importance) — the extremes
+                  swell / dim during the explanation beat to anchor the words */}
+              <div style={{ position: "absolute", left: x, top: y + 130, transform: `translate(-50%,-50%) scale(${1 + (h.lambda === MAX_L ? explainIn * 0.4 : 0)})`, fontFamily: fonts.mono, fontSize: 20, fontWeight: h.lambda === MAX_L ? 800 : 400, color: colors.highlight, opacity: lambdaIn * (1 - fuse) * (h.lambda === MIN_L ? 1 - explainIn * 0.55 : 1) }}>λ₂ {h.lambda.toFixed(2)}</div>
               <div style={{ position: "absolute", left: x - 60, top: y + 150, width: 120 * weightsIn * (h.lambda / 0.9), height: 8, transform: "translateY(-50%)", background: colors.highlight, borderRadius: 4, opacity: weightsIn * (1 - fuse) }} />
             </div>
           );
         })}
+
+        {/* ---------- NEW BEAT: what λ₂ means (revealed & held before the fuse) ---------- */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 768, padding: "0 200px", display: "flex", flexDirection: "column", alignItems: "center", gap: 18, opacity: explainIn * (1 - fuse), zIndex: 15 }}>
+          <div style={{ opacity: lnA, transform: `translateY(${(1 - lnA) * 12}px)`, fontSize: 30, fontWeight: 700, textAlign: "center", lineHeight: 1.3, maxWidth: 1180 }}>
+            <span style={{ fontFamily: fonts.mono, color: colors.highlight }}>λ₂</span> — the second eigenvalue — is how slowly a head forgets where it started.
+          </div>
+          <div style={{ display: "flex", gap: 28, opacity: lnB, transform: `translateY(${(1 - lnB) * 12}px)` }}>
+            <div style={{ ...chipBase, borderColor: colors.highlight, color: colors.highlight }}>
+              high λ₂ → <b>sticky</b>: structure survives many steps · <i>cluster, local</i>
+            </div>
+            <div style={{ ...chipBase, borderColor: colors.border, color: colors.textMuted }}>
+              low λ₂ → <b>leaky</b>: washes out to uniform in one step · <i>noisy</i>
+            </div>
+          </div>
+          <div style={{ opacity: lnC, fontSize: type.small, color: colors.textSecondary, textAlign: "center", maxWidth: 1100, lineHeight: 1.4 }}>
+            <span style={{ fontFamily: fonts.mono }}>λ₁ = 1</span> always (rows sum to 1). So <span style={{ color: colors.highlight }}>λ₂</span> is the head's weight — how much lasting structure it carries.
+          </div>
+        </div>
 
         {/* fused grid (the chain-to-be) */}
         <div style={{ opacity: fuse }}>
