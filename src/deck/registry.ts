@@ -28,9 +28,10 @@ export const registry: SlideEntry[] = [
     id: "s0b-prelude",
     title: "Where attention lives",
     component: Slide05Prelude,
-    durationInFrames: 280,
-    // 1) stack builds  2) attention glows  3) zoom in  4) Q·Kᵀ→softmax→heatmap
-    stops: [60, 120, 195, 265],
+    durationInFrames: 480,
+    // 1) machine  2) training (loss↓, attn updates)  3) zoom  4) Q·Kᵀ→softmax→matrix
+    //  5) thrown away (scatter)  6) rescue (re-gather) → ends on canonical heatmap
+    stops: [60, 165, 262, 336, 404, 470],
   },
   {
     id: "s1-attention",
