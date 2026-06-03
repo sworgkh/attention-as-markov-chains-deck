@@ -37,7 +37,13 @@ const ROW_H = 92;
 export const SlideWalk = () => {
   const frame = useCurrentFrame();
 
-  const morph = clampI(frame, [10, 70], [0, 1]); // grid → chain
+  const morph = clampI(frame, [10, 80], [0, 1]); // master: chain built
+  // The matrix becomes the chain: each token word flies from its row to its
+  // node circle, the rest of the matrix fades, and the edges build — in parallel.
+  const wordMove = easeOut(frame, [16, 74], [0, 1]);
+  const cellFade = clampI(frame, [24, 72], [0, 1]);
+  const circlesIn = clampI(frame, [34, 80], [0, 1]);
+  const edgeDraw = clampI(frame, [44, 88], [0, 1]);
   const walkerIn = clampI(frame, [96, 124], [0, 1]);
   const barsIn = clampI(frame, [104, 134], [0, 1]);
   const stepF = STEPS * easeOut(frame, [164, 300], [0, 1]); // decelerating power iteration
@@ -76,13 +82,13 @@ export const SlideWalk = () => {
         );
       })}
 
-      {/* grid (fades into the chain) */}
-      <div style={{ opacity: 1 - morph }}>
-        <MiniHeatmap cells={ATTENTION} cx={GX} cy={GY} cell={78} outline rowLabels={TOKS} colLabels={TOKS} highlightRow={2} />
+      {/* matrix cells (+ column labels) fade out as the words leave */}
+      <div style={{ opacity: 1 - cellFade }}>
+        <MiniHeatmap cells={ATTENTION} cx={GX} cy={GY} cell={78} outline colLabels={TOKS} highlightRow={2} />
       </div>
 
-      {/* chain graph */}
-      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0, opacity: morph }}>
+      {/* chain: edges grow out + node circles fade in (built in parallel with the word flight) */}
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
         <defs>
           <marker id="wk" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto" markerUnits="strokeWidth">
             <path d="M0,0 L7,3 L0,6 Z" fill={`rgb(${HEAT})`} />
@@ -93,19 +99,19 @@ export const SlideWalk = () => {
             if (i === j || w < 0.15) return null;
             const fx = NODE_X(i), fy = NODE_Y(i), tx = NODE_X(j), ty = NODE_Y(j);
             const dx = tx - fx, dy = ty - fy, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+            const x1 = fx + ux * 46, y1 = fy + uy * 46, x2 = tx - ux * 50, y2 = ty - uy * 50;
             return (
-              <line key={`${i}-${j}`} x1={fx + ux * 46} y1={fy + uy * 46} x2={tx - ux * 50} y2={ty - uy * 50}
-                stroke={`rgb(${HEAT})`} strokeWidth={1 + w * 12} opacity={clampI(w, [0.15, 0.5], [0.25, 0.85])} markerEnd="url(#wk)" />
+              <line key={`${i}-${j}`} x1={x1} y1={y1} x2={lerp(x1, x2, edgeDraw)} y2={lerp(y1, y2, edgeDraw)}
+                stroke={`rgb(${HEAT})`} strokeWidth={1 + w * 12} opacity={clampI(w, [0.15, 0.5], [0.25, 0.85]) * edgeDraw}
+                markerEnd={edgeDraw > 0.96 ? "url(#wk)" : undefined} />
             );
           }),
         )}
-        {TOKENS.map((t, i) => {
-          const r = 40 + (reorder > 0 ? (rankSteady.indexOf(i) === 0 ? 10 * reorder : 0) : 0);
+        {TOKENS.map((_t, i) => {
+          const r = 40 + (rankSteady.indexOf(i) === 0 ? 10 * reorder : 0);
           return (
-            <g key={i}>
-              <circle cx={NODE_X(i)} cy={NODE_Y(i)} r={r} fill={colors.surfaceRaised} stroke={rankSteady[0] === i && reorder > 0.4 ? colors.highlight : `rgb(${HEAT})`} strokeWidth={2} />
-              <text x={NODE_X(i)} y={NODE_Y(i) + 7} fill={colors.text} fontSize={20} textAnchor="middle" fontFamily={fonts.sans}>{t.text}</text>
-            </g>
+            <circle key={i} cx={NODE_X(i)} cy={NODE_Y(i)} r={r} fill={colors.surfaceRaised}
+              stroke={rankSteady[0] === i && reorder > 0.4 ? colors.highlight : `rgb(${HEAT})`} strokeWidth={2} opacity={circlesIn} />
           );
         })}
         {/* walker (amber = the "importance" traversing the chain → the winner) */}
@@ -113,6 +119,19 @@ export const SlideWalk = () => {
           <circle cx={wx} cy={wy} r={16} fill={colors.highlight} opacity={walkerIn} style={{ filter: `drop-shadow(0 0 12px ${colors.highlightGlow})` }} />
         )}
       </svg>
+
+      {/* token WORDS fly from their matrix row → the node circle (and become the node labels) */}
+      {TOKENS.map((t, i) => {
+        const sx = 358, sy = 392 + 84 * i; // matrix row-label position
+        const x = lerp(sx, NODE_X(i), wordMove);
+        const y = lerp(sy, NODE_Y(i), wordMove);
+        const isWinner = rankSteady[0] === i && reorder > 0.4;
+        return (
+          <div key={i} style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", fontSize: lerp(24, 20, wordMove), fontWeight: 700, color: isWinner ? colors.highlight : colors.text, zIndex: 6 }}>
+            {t.text}
+          </div>
+        );
+      })}
 
       {/* state-vector bars (right) → re-sort to podium */}
       <div style={{ position: "absolute", inset: 0, opacity: barsIn }}>
