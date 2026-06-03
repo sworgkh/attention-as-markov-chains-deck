@@ -6,21 +6,19 @@ import { Slide2BlindSpot } from "../slides/Slide2BlindSpot";
 import { SlideWalk } from "../slides/SlideWalk";
 import { SlideCoreIdeas } from "../slides/SlideCoreIdeas";
 import { Slide6Payoff } from "../slides/Slide6Payoff";
-import { Slide7Limits } from "../slides/Slide7Limits";
-import { SlideFuture } from "../slides/SlideFuture";
-import { SlideCourse } from "../slides/SlideCourse";
-import { SlideReflection } from "../slides/SlideReflection";
+import { SlideEdges } from "../slides/SlideEdges";
+import { SlideLens } from "../slides/SlideLens";
 import { Slide8BigIdea } from "../slides/Slide8BigIdea";
 import { SlideLinks } from "../slides/SlideLinks";
 
 /**
  * Ordered deck. Single source of truth for both the Player deck and Remotion Studio.
  *
- * One uninterrupted teaching spine, then one wind-down to a single climax:
- *   Setup    — title → gap (attention read in one step)
+ * Compact spine — one teaching arc, then one wind-down to a single climax:
+ *   Setup    — title → gap (attention read in one glance; posed before it's explained)
  *   Idea     — build → blindspot (PageRank) → walk (TokenRank)
- *   Crystallize/Payoff — core-ideas ("the whole idea") → payoff (it works, 0 params)
- *   Step back — limits → future → course → reflection
+ *   Pivot/Payoff — core-ideas ("the whole idea") → payoff (it works, 0 params)
+ *   Step back — edges (limits + future) → lens (our course + my read)
  *   Climax   — big idea (the one line + takeaway) → links (thanks)
  */
 export const registry: SlideEntry[] = [
@@ -36,9 +34,9 @@ export const registry: SlideEntry[] = [
     id: "gap",
     title: "The problem (what's missing)",
     component: SlideGap,
-    durationInFrames: 350,
-    // 1) the matrix, one glance  2) rows sum to 1 → a transition op, iterated  3) name the gap + punch
-    stops: [100, 210, 330],
+    durationInFrames: 320,
+    // 1) the sentence + one glance  2) and then? a faded trail  3) name the gap + punch
+    stops: [95, 175, 300],
     transition: "fade",
     noFastForward: true, // teaching beat — sets up the whole build
   },
@@ -90,39 +88,21 @@ export const registry: SlideEntry[] = [
     transition: "fade",
   },
   {
-    id: "s7-limits",
-    title: "Limitations",
-    component: Slide7Limits,
-    durationInFrames: 260,
-    // 1) square only  2) λ₂ expensive  3) gains scale with structure
-    stops: [60, 150, 245],
+    id: "edges",
+    title: "Boundaries & horizon",
+    component: SlideEdges,
+    durationInFrames: 170,
+    // limits + future, merged: 1) where it stops  2) where it goes
+    stops: [70, 150],
     transition: "fade",
   },
   {
-    id: "future",
-    title: "Future work",
-    component: SlideFuture,
-    durationInFrames: 250,
-    // 1) logical next steps  2) new questions  3) potential applications
-    stops: [70, 150, 235],
-    transition: "fade",
-  },
-  {
-    id: "course",
-    title: "Connecting to our course",
-    component: SlideCourse,
-    durationInFrames: 255,
-    // 1) reinforces  2) extends  3) challenges (course taught Markov chains only)
-    stops: [100, 165, 240],
-    transition: "fade",
-  },
-  {
-    id: "reflection",
-    title: "A reader's journey",
-    component: SlideReflection,
-    durationInFrames: 245,
-    // 1) first impressions  2) surprises & challenges  3) evolving understanding (takeaway lands on the big idea)
-    stops: [85, 155, 225],
+    id: "lens",
+    title: "Through our lens",
+    component: SlideLens,
+    durationInFrames: 210,
+    // course + reflection, merged: 1) the tool we brought (Markov)  2) my reader's journey
+    stops: [70, 200],
     transition: "fade",
   },
   {
