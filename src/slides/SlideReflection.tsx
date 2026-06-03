@@ -2,15 +2,16 @@ import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
 import { colors, fonts, type, slideBackground } from "../theme";
 
 /**
- * "A reader's journey" — the personal reflection the course template asks for.
- * A 1-2-3 timeline (first impressions → surprises & challenges → evolving
- * understanding), then the takeaway lands as a closing card.
+ * "A reader's journey" — the personal reflection. A 1-2-3 timeline (first
+ * impressions → surprises & challenges → evolving understanding) that ends
+ * quietly on "now it clicks." The takeaway itself is held back and lands as the
+ * single climax on the big-idea slide that follows.
  */
 
 const clampI = (f: number, r: number[], o: number[]) =>
   interpolate(f, r, o, { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-const LINE_Y = 470;
+const LINE_Y = 540;
 const NODE_X = [480, 960, 1440];
 
 const STEPS = [
@@ -44,14 +45,13 @@ export const SlideReflection = () => {
     clampI(frame, [110, 142], [0, 1]),
     clampI(frame, [180, 212], [0, 1]),
   ];
-  const takeawayIn = clampI(frame, [240, 280], [0, 1]);
 
   return (
     <AbsoluteFill style={{ background: slideBackground, color: colors.text, fontFamily: fonts.sans }}>
       <div
         style={{
           position: "absolute",
-          top: 110,
+          top: 130,
           width: "100%",
           textAlign: "center",
           fontSize: type.h2,
@@ -132,31 +132,6 @@ export const SlideReflection = () => {
           </div>
         );
       })}
-
-      {/* takeaway card */}
-      <div
-        style={{
-          position: "absolute",
-          left: "50%",
-          bottom: 70,
-          transform: `translateX(-50%) translateY(${(1 - takeawayIn) * 18}px)`,
-          width: 1300,
-          opacity: takeawayIn,
-          padding: "28px 40px",
-          borderRadius: 18,
-          background: colors.surface,
-          border: `1px solid ${colors.highlight}`,
-          textAlign: "center",
-        }}
-      >
-        <div style={{ fontSize: type.small, fontWeight: 800, letterSpacing: "0.08em", color: colors.highlight, marginBottom: 12 }}>
-          MY KEY TAKEAWAY
-        </div>
-        <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.35 }}>
-          Look at the same thing from a new angle, notice the pattern — that's where{" "}
-          <span style={{ color: colors.highlight }}>innovation</span> starts.
-        </div>
-      </div>
     </AbsoluteFill>
   );
 };

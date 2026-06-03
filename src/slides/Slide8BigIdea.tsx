@@ -30,7 +30,9 @@ export const Slide8BigIdea = () => {
   const rowV = Math.min(clampI(frame, [16, 40], [0, 1]), clampI(frame, [78, 104], [1, 0]));
   const chainV = Math.min(clampI(frame, [84, 110], [0, 1]), clampI(frame, [156, 182], [1, 0]));
   const rankV = clampI(frame, [162, 196], [0, 1]);
-  const titleIn = clampI(frame, [210, 235], [0, 1]);
+  const rankOut = clampI(frame, [238, 268], [1, 0]); // clear the stage for the takeaway
+  const takeawayIn = clampI(frame, [238, 272], [0, 1]); // the single climax
+  const titleIn = clampI(frame, [278, 300], [0, 1]);
 
   const nodeX = (i: number) => CX + 200 * Math.cos(-Math.PI / 2 + (i * 2 * Math.PI) / 5);
   const nodeY = (i: number) => CY + 150 * Math.sin(-Math.PI / 2 + (i * 2 * Math.PI) / 5);
@@ -108,7 +110,7 @@ export const Slide8BigIdea = () => {
       </svg>
 
       {/* Visual callback 3: the TokenRank ranking (Slide 5) */}
-      <div style={{ position: "absolute", inset: 0, opacity: rankV }}>
+      <div style={{ position: "absolute", inset: 0, opacity: rankV * rankOut }}>
         {rankSteady.slice(0, 3).map((tok, rank) => {
           const v = STEADY_STATE[tok];
           const w = (v / 0.35) * 520;
@@ -138,6 +140,24 @@ export const Slide8BigIdea = () => {
             </div>
           );
         })}
+      </div>
+
+      {/* The single climax: the takeaway, merged in from the reflection */}
+      <div
+        style={{
+          position: "absolute",
+          top: 560,
+          width: "100%",
+          textAlign: "center",
+          padding: "0 240px",
+          opacity: takeawayIn,
+          transform: `translateY(${(1 - takeawayIn) * 16}px)`,
+        }}
+      >
+        <div style={{ fontSize: 46, fontWeight: 800, lineHeight: 1.3 }}>
+          Same object, <span style={{ color: colors.highlight }}>new eyes</span> — seeing the familiar differently is
+          where the next idea begins.
+        </div>
       </div>
 
       {/* Closing title / credit */}

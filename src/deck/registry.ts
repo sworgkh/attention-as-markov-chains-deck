@@ -4,8 +4,8 @@ import { SlideGap } from "../slides/SlideGap";
 import { SlideBuild } from "../slides/SlideBuild";
 import { Slide2BlindSpot } from "../slides/Slide2BlindSpot";
 import { SlideWalk } from "../slides/SlideWalk";
-import { Slide6Payoff } from "../slides/Slide6Payoff";
 import { SlideCoreIdeas } from "../slides/SlideCoreIdeas";
+import { Slide6Payoff } from "../slides/Slide6Payoff";
 import { Slide7Limits } from "../slides/Slide7Limits";
 import { SlideFuture } from "../slides/SlideFuture";
 import { SlideCourse } from "../slides/SlideCourse";
@@ -16,11 +16,12 @@ import { SlideLinks } from "../slides/SlideLinks";
 /**
  * Ordered deck. Single source of truth for both the Player deck and Remotion Studio.
  *
- * Spine = one coherent build:
- *   Title → the gap (attention read in one step) → "From Layers to Chains"
- *   (layers → attention/rows-sum-to-1 → heads → λ₂-fuse) → PageRank → "Walk the
- *   chain" → payoff → core-ideas recap → limitations → future work → course
- *   connection → reader's reflection → big idea → links.
+ * One uninterrupted teaching spine, then one wind-down to a single climax:
+ *   Setup    — title → gap (attention read in one step)
+ *   Idea     — build → blindspot (PageRank) → walk (TokenRank)
+ *   Crystallize/Payoff — core-ideas ("the whole idea") → payoff (it works, 0 params)
+ *   Step back — limits → future → course → reflection
+ *   Climax   — big idea (the one line + takeaway) → links (thanks)
  */
 export const registry: SlideEntry[] = [
   {
@@ -57,7 +58,7 @@ export const registry: SlideEntry[] = [
     title: "The blind spot (PageRank)",
     component: Slide2BlindSpot,
     durationInFrames: 390,
-    // moved to just before the walk: 1) graph  2) count  3) catch  4) flow  5) morph
+    // just before the walk: 1) graph  2) count  3) catch  4) flow  5) morph
     stops: [60, 130, 210, 300, 375],
     transition: "fade",
   },
@@ -71,6 +72,15 @@ export const registry: SlideEntry[] = [
     transition: "fade",
   },
   {
+    id: "core-ideas",
+    title: "The whole idea",
+    component: SlideCoreIdeas,
+    durationInFrames: 165,
+    // the pivot, right after the walk: 1) central thesis  2) methodology (findings are shown next, on payoff)
+    stops: [70, 150],
+    transition: "fade",
+  },
+  {
     id: "s6-payoff",
     title: "So what? Zero retraining",
     component: Slide6Payoff,
@@ -80,22 +90,13 @@ export const registry: SlideEntry[] = [
     transition: "fade",
   },
   {
-    id: "core-ideas",
-    title: "Core ideas (recap)",
-    component: SlideCoreIdeas,
-    durationInFrames: 250,
-    // 1) central thesis  2) key findings  3) methodology
-    stops: [70, 150, 235],
-    transition: "fade",
-  },
-  {
     id: "s7-limits",
     title: "Limitations",
     component: Slide7Limits,
     durationInFrames: 260,
     // 1) square only  2) λ₂ expensive  3) gains scale with structure
     stops: [60, 150, 245],
-    transition: "cut",
+    transition: "fade",
   },
   {
     id: "future",
@@ -119,18 +120,19 @@ export const registry: SlideEntry[] = [
     id: "reflection",
     title: "A reader's journey",
     component: SlideReflection,
-    durationInFrames: 310,
-    // 1) first impressions  2) surprises & challenges  3) evolving understanding  4) takeaway
-    stops: [85, 155, 225, 292],
+    durationInFrames: 245,
+    // 1) first impressions  2) surprises & challenges  3) evolving understanding (takeaway lands on the big idea)
+    stops: [85, 155, 225],
     transition: "fade",
   },
   {
     id: "s8-bigidea",
     title: "The big idea",
     component: Slide8BigIdea,
-    durationInFrames: 245,
-    // 1) glance→  2) walk→  3) meaning + ranking
-    stops: [60, 140, 235],
+    durationInFrames: 315,
+    // 1) glance→  2) walk→  3) meaning + ranking  4) the takeaway (single climax)
+    stops: [60, 140, 235, 300],
+    transition: "fade",
   },
   {
     id: "links",

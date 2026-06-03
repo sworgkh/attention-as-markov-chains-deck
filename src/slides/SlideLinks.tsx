@@ -94,7 +94,7 @@ export const SlideLinks = () => {
       />
 
       <div style={{ marginTop: 18, fontSize: type.h3, color: colors.textSecondary, opacity: thanksIn }}>
-        Thanks — <span style={{ color: colors.highlight, fontWeight: 700 }}>same object, new eyes.</span>
+        Thank you.
       </div>
     </AbsoluteFill>
   );
