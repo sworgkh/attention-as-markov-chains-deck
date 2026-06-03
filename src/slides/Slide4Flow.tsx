@@ -1,6 +1,7 @@
 import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
 import { colors, fonts, type } from "../theme";
 import { TOKENS, POWER_ITERATION, powerIteration, l1Delta } from "../data/toyMatrix";
+import { ParkedMatrix, SHELF } from "../components/ParkedMatrix";
 
 /**
  * Slide 4 — "Follow the flow: take more than one step" (centerpiece).
@@ -221,6 +222,9 @@ export const Slide4Flow = () => {
       >
         Bouncing the chain is a <span style={{ color: colors.highlight, fontWeight: 700 }}>noise filter you got for free</span>.
       </div>
+
+      {/* Continuity anchor: the attention matrix carried from Slide 3, parked on the shelf */}
+      <ParkedMatrix cx={SHELF.cx} cy={SHELF.cy} scale={SHELF.scale} label />
     </AbsoluteFill>
   );
 };

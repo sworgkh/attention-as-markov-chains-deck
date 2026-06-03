@@ -1,6 +1,7 @@
 import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
 import { colors, fonts, type } from "../theme";
 import { TOKENS, ONE_STEP, STEADY_STATE, rankingOf } from "../data/toyMatrix";
+import { ParkedMatrix, SHELF } from "../components/ParkedMatrix";
 
 /**
  * Slide 5 — "TokenRank: importance, globally."
@@ -32,6 +33,7 @@ export const Slide5TokenRank = () => {
   const barsIn = clampI(frame, [16, 48], [0, 1]);
   const reorder = clampI(frame, [120, 180], [0, 1]); // n=1 order → settled order (the overtaking)
   const swapIn = clampI(frame, [320, 360], [0, 1]); // PageRank → TokenRank
+  const putDown = clampI(frame, [334, 368], [0, 1]); // the carried matrix is set down (sinks + fades)
 
   const captions: Array<{ text: string; win: number[] }> = [
     { text: "The plateau has a name: TokenRank.", win: [6, 24, 110, 124] },
@@ -160,6 +162,9 @@ export const Slide5TokenRank = () => {
         <span style={{ color: colors.textSecondary }}>→</span>{" "}
         <span style={{ color: colors.highlight, fontWeight: 700 }}>TokenRank</span>
       </div>
+
+      {/* Continuity anchor carried from Slides 3–4; here it is set down (sinks + fades). */}
+      <ParkedMatrix cx={SHELF.cx} cy={SHELF.cy + putDown * 70} scale={SHELF.scale} opacity={1 - putDown} label={putDown < 0.4} />
     </AbsoluteFill>
   );
 };
