@@ -74,9 +74,10 @@ export const SlideLinks = () => {
   const frame = useCurrentFrame();
   const headIn = clampI(frame, [4, 26], [0, 1]);
   const r1 = clampI(frame, [30, 58], [0, 1]);
-  const r2 = clampI(frame, [70, 98], [0, 1]);
-  const r3 = clampI(frame, [110, 138], [0, 1]);
-  const thanksIn = clampI(frame, [152, 182], [0, 1]);
+  const r2 = clampI(frame, [66, 94], [0, 1]);
+  const r3 = clampI(frame, [102, 130], [0, 1]);
+  const r4 = clampI(frame, [138, 166], [0, 1]);
+  const thanksIn = clampI(frame, [180, 210], [0, 1]);
 
   return (
     <AbsoluteFill
@@ -86,7 +87,7 @@ export const SlideLinks = () => {
         fontFamily: fonts.sans,
         justifyContent: "center",
         alignItems: "center",
-        gap: 30,
+        gap: 24,
       }}
     >
       <div style={{ fontSize: type.h1, fontWeight: 800, opacity: headIn, transform: `translateY(${(1 - headIn) * -12}px)`, marginBottom: 8 }}>
@@ -113,6 +114,13 @@ export const SlideLinks = () => {
         meta="this deck is React code · remotion.dev"
         href="https://www.remotion.dev"
         appear={r3}
+      />
+      <LinkRow
+        icon="↗"
+        title="Source on GitHub"
+        meta="this deck's code · github.com/sworgkh/attention-as-markov-chains-deck"
+        href="https://github.com/sworgkh/attention-as-markov-chains-deck"
+        appear={r4}
       />
 
       <div style={{ marginTop: 18, fontSize: type.h3, color: colors.textSecondary, opacity: thanksIn }}>

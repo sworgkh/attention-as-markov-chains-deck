@@ -129,9 +129,9 @@ export const registry: SlideEntry[] = [
     id: "links",
     title: "Dive deeper",
     component: SlideLinks,
-    durationInFrames: 210,
-    // 1) heading + paper  2) video → remotion → thanks
-    stops: [60, 195],
+    durationInFrames: 230,
+    // 1) heading + paper  2) video → remotion → github → thanks
+    stops: [60, 215],
     transition: "fade",
   },
 ];
