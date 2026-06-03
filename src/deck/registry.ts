@@ -29,10 +29,10 @@ export const registry: SlideEntry[] = [
     id: "build",
     title: "From layers to chains",
     component: SlideBuild,
-    durationInFrames: 640,
-    // human-paced: 1) layers  2) zoom→Q·Kᵀ→softmax  3) the matrix + rows sum to 1
+    durationInFrames: 660,
+    // human-paced: 1) layers  2) Q/K/V + softmax (revealed & held)  3) the matrix + rows sum to 1
     //  4) heads  5) λ₂-fuse → one grid
-    stops: [120, 232, 375, 498, 625],
+    stops: [120, 264, 400, 522, 648],
     transition: "zoomIn",
     noFastForward: true, // teaching-heavy spine — play at full real-time
   },
