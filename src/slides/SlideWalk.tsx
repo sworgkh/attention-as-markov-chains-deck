@@ -64,7 +64,7 @@ export const SlideWalk = () => {
   const wy = lerp(NODE_Y(fromNode), NODE_Y(toNode), frac);
 
   const captions: Array<{ text: string; win: number[] }> = [
-    { text: "The matrix is a Markov chain. Let's walk it.", win: [12, 32, 108, 120] },
+    { text: "We've got the chain — now let's walk it.", win: [12, 32, 108, 120] },
     { text: "Start anywhere — the bars are the odds of where you are.", win: [120, 140, 174, 186] },
     { text: "Step, step, step… the odds move less and less, then stop.", win: [188, 208, 320, 332] },
     { text: "Settled = TokenRank. cat overtakes mouse — recursive importance.", win: [336, 356, 600, 620] },
