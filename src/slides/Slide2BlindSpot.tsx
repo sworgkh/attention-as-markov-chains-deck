@@ -147,6 +147,35 @@ export const Slide2BlindSpot = () => {
         every node is a <span style={{ color: colors.textSecondary }}>web page</span>; every arrow, a link
       </div>
 
+      {/* Per-beat narration of what the graph is showing */}
+      {[
+        { text: "Junk pages pile links onto J. One page — C — gets only a few, but from pages that matter.", win: [26, 46, 56, 68] },
+        { text: "Count the arrows and J wins with 3. But its backers are nobodies — raw counting is fooled.", win: [70, 90, 118, 130] },
+        { text: "PageRank's fix: importance flows along the links. You matter if pages that matter point to you — so C wins.", win: [124, 144, 182, 196] },
+      ].map((c, i) => {
+        const [a, b, cc, d] = c.win;
+        const op = Math.min(clampInterp(frame, [a, b], [0, 1]), clampInterp(frame, [cc, d], [1, 0]));
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              bottom: 150,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: 1500,
+              textAlign: "center",
+              fontSize: 30,
+              lineHeight: 1.4,
+              color: colors.textSecondary,
+              opacity: op,
+            }}
+          >
+            {c.text}
+          </div>
+        );
+      })}
+
       {/* Web graph (fades out during morph) */}
       <div style={{ position: "absolute", inset: 0, opacity: webOpacity }}>
         <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>

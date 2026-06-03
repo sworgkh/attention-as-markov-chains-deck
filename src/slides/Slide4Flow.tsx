@@ -223,6 +223,21 @@ export const Slide4Flow = () => {
         Bouncing the chain is a <span style={{ color: colors.highlight, fontWeight: 700 }}>noise filter you got for free</span>.
       </div>
 
+      {/* What the Δ readout means (single-chart phase) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 772,
+          width: "100%",
+          textAlign: "center",
+          fontSize: type.small,
+          color: colors.textMuted,
+          opacity: (1 - splitP) * clampI(frame, [70, 110], [0, 1]),
+        }}
+      >
+        each line is one token's probability · <span style={{ color: colors.textSecondary }}>Δ</span> = how much they moved this step — Δ → 0 means settled
+      </div>
+
       {/* Continuity anchor: the attention matrix carried from Slide 3, parked on the shelf */}
       <ParkedMatrix cx={SHELF.cx} cy={SHELF.cy} scale={SHELF.scale} label />
     </AbsoluteFill>

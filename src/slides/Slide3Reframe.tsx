@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
+import { AbsoluteFill, useCurrentFrame, interpolate, Img, staticFile } from "remotion";
 import { colors, fonts, type } from "../theme";
 import { TOKENS, ATTENTION } from "../data/toyMatrix";
 import { ParkedMatrix, SHELF } from "../components/ParkedMatrix";
@@ -122,6 +122,28 @@ export const Slide3Reframe = () => {
           </div>
         );
       })}
+
+      {/* The paper's own Fig. 1 (matrix ⇄ chain) — previews where we're headed,
+          top-right during the quiet opening beats; fades before we build our own. */}
+      <div
+        style={{
+          position: "absolute",
+          right: 60,
+          top: 220,
+          width: 320,
+          opacity: Math.min(clampI(frame, [24, 54], [0, 1]), clampI(frame, [256, 290], [1, 0])),
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        <Img
+          src={staticFile("paper/intuition.png")}
+          style={{ width: 320, height: "auto", borderRadius: 10, background: "#fff", padding: 8 }}
+        />
+        <div style={{ fontSize: type.caption, color: colors.textMuted }}>the paper's Fig. 1 · Erel et al., 2025</div>
+      </div>
 
       {/* Recalled attention matrix: opens centered & sized to MATCH Slide 1's
           ending heatmap (center 960,672 · cell 92 · spacing 98) so the fade from
