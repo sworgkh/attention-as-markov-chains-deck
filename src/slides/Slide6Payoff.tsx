@@ -1,5 +1,6 @@
 import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
 import { colors, fonts, type } from "../theme";
+import { PaperImage } from "../components/PaperImage";
 
 /**
  * Slide 6 — "So what? Real wins, zero retraining."
@@ -43,36 +44,6 @@ const Card = ({ x, appear, title, children }: { x: number; appear: number; title
   </div>
 );
 
-// Abstract "mask": a 6×6 grid; pattern = scattered (noisy) or a coherent blob (clean).
-const Mask = ({ clean, label, color }: { clean: boolean; label: string; color: string }) => {
-  const N = 6;
-  const blob = new Set(["2,2", "2,3", "3,1", "3,2", "3,3", "3,4", "4,2", "4,3", "4,4", "2,4"]);
-  const noisy = new Set(["0,1", "1,4", "2,2", "2,5", "3,0", "3,3", "4,1", "4,4", "5,2", "1,1", "5,5"]);
-  const on = clean ? blob : noisy;
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${N}, 22px)`, gridAutoRows: "22px", gap: 3 }}>
-        {Array.from({ length: N * N }).map((_, idx) => {
-          const r = Math.floor(idx / N);
-          const c = idx % N;
-          return (
-            <div
-              key={idx}
-              style={{
-                width: 22,
-                height: 22,
-                borderRadius: 5,
-                background: on.has(`${r},${c}`) ? color : colors.surfaceRaised,
-              }}
-            />
-          );
-        })}
-      </div>
-      <div style={{ fontSize: type.caption, color: colors.textMuted }}>{label}</div>
-    </div>
-  );
-};
-
 export const Slide6Payoff = () => {
   const frame = useCurrentFrame();
 
@@ -104,11 +75,14 @@ export const Slide6Payoff = () => {
         );
       })}
 
-      {/* Card 1 — Segmentation */}
+      {/* Card 1 — Segmentation (real figures from the paper) */}
       <Card x={CARD_X[0]} appear={c1} title="Zero-shot segmentation">
-        <div style={{ display: "flex", justifyContent: "space-around", marginTop: 8 }}>
-          <Mask clean={false} label="1 step (noisy)" color={colors.textSecondary} />
-          <Mask clean={true} label="multi-bounce" color={colors.accent} />
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
+          <PaperImage file="seg_input.png" size={110} label="input" />
+          <span style={{ color: colors.textMuted, fontSize: 28 }}>→</span>
+          <PaperImage file="seg_baseline.png" size={110} label="1 step" />
+          <span style={{ color: colors.textMuted, fontSize: 28 }}>→</span>
+          <PaperImage file="seg_ours.png" size={110} label="multi-bounce" />
         </div>
         <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ background: colors.highlight, color: "#0a0e16", fontWeight: 800, padding: "4px 14px", borderRadius: 20, fontSize: type.small }}>
