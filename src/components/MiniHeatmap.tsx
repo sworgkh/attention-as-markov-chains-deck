@@ -9,7 +9,9 @@ import { colors, fonts } from "../theme";
 const alpha = (v: number) =>
   interpolate(v, [0, 0.6], [0.05, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-export const HEAT = "29, 158, 117"; // --teal as rgb
+// Matrix / chain / attention color — the deck's accent blue (#5b8cff), as rgb.
+// Unifies the build + walk with the rest of the deck's palette.
+export const HEAT = "91, 140, 255";
 
 export const MiniHeatmap = ({
   cells,
