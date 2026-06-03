@@ -85,8 +85,9 @@ export interface DeckNavigation extends NavState {
   gotoSlide: (index: number) => void;
 }
 
-/** React hook: owns navigation state and binds keyboard controls. */
-export function useDeckNavigation(slides: NavSlide[]): DeckNavigation {
+/** React hook: owns navigation state and binds keyboard controls.
+ *  `enabled` gates the keyboard handler (off while the start screen is up). */
+export function useDeckNavigation(slides: NavSlide[], enabled = true): DeckNavigation {
   const [state, dispatch] = useReducer(
     (s: NavState, a: NavAction) => deckReducer(s, a, slides),
     initialNavState,
@@ -104,6 +105,7 @@ export function useDeckNavigation(slides: NavSlide[]): DeckNavigation {
   );
 
   useEffect(() => {
+    if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
       switch (e.key) {
         case "ArrowRight":
@@ -129,7 +131,7 @@ export function useDeckNavigation(slides: NavSlide[]): DeckNavigation {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [controls]);
+  }, [controls, enabled]);
 
   return { ...state, ...controls };
 }
