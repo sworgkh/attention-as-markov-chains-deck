@@ -47,9 +47,9 @@ export const registry: SlideEntry[] = [
     id: "s2-blindspot",
     title: "The blind spot",
     component: Slide2BlindSpot,
-    durationInFrames: 250,
-    // 1) graph appears  2) naïve count → crossed out  3) recursive flow  4) morph to tokens
-    stops: [50, 115, 180, 235],
+    durationInFrames: 390,
+    // 1) graph  2) naïve count (J wins)  3) the catch (strike)  4) recursive flow (C wins)  5) morph
+    stops: [60, 130, 210, 300, 375],
   },
   {
     id: "s3-reframe",

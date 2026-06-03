@@ -62,11 +62,13 @@ const edgeGeom = (from: GNode, to: GNode) => {
 export const Slide2BlindSpot = () => {
   const frame = useCurrentFrame();
 
+  // Five well-separated beats (stops [60,130,210,300,375]) so each idea lands on
+  // its own click and nothing overlaps:
   const headlineIn = clampInterp(frame, [2, 22], [0, 1]);
-  const countIn = clampInterp(frame, [55, 92], [0, 1]); // in-degree counters tick
-  const crossIn = clampInterp(frame, [96, 110], [0, 1]); // naïve crossed out
-  const flowIn = clampInterp(frame, [120, 168], [0, 1]); // recursive flow
-  const p4 = clampInterp(frame, [186, 224], [0, 1]); // morph to tokens
+  const countIn = clampInterp(frame, [72, 112], [0, 1]); // beat 2 — in-degree counters tick, J wins
+  const crossIn = clampInterp(frame, [184, 202], [0, 1]); // beat 3 — naïve verdict struck through
+  const flowIn = clampInterp(frame, [224, 284], [0, 1]); // beat 4 — recursive flow, C wins
+  const p4 = clampInterp(frame, [314, 362], [0, 1]); // beat 5 — morph to tokens
 
   const webOpacity = 1 - p4;
 
@@ -147,11 +149,12 @@ export const Slide2BlindSpot = () => {
         every node is a <span style={{ color: colors.textSecondary }}>web page</span>; every arrow, a link
       </div>
 
-      {/* Per-beat narration of what the graph is showing */}
+      {/* Per-beat narration of what the graph is showing (one idea per beat) */}
       {[
-        { text: "Junk pages pile links onto J. One page — C — gets only a few, but from pages that matter.", win: [26, 46, 56, 68] },
-        { text: "Count the arrows and J wins with 3. But its backers are nobodies — raw counting is fooled.", win: [70, 90, 118, 130] },
-        { text: "PageRank's fix: importance flows along the links. You matter if pages that matter point to you — so C wins.", win: [124, 144, 182, 196] },
+        { text: "Junk pages pile links onto J. One page — C — gets only a few, but from pages that matter.", win: [26, 46, 64, 76] },
+        { text: "Count the arrows and J wins with 3 links.", win: [84, 104, 140, 152] },
+        { text: "But J's backers are nobodies — raw counting is fooled.", win: [158, 178, 216, 228] },
+        { text: "PageRank's fix: importance flows along the links — so the page important pages point to, C, wins.", win: [232, 252, 306, 318] },
       ].map((c, i) => {
         const [a, b, cc, d] = c.win;
         const op = Math.min(clampInterp(frame, [a, b], [0, 1]), clampInterp(frame, [cc, d], [1, 0]));
