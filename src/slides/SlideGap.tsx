@@ -1,37 +1,42 @@
 import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
 import { colors, fonts, type, slideBackground } from "../theme";
-import { TOKENS, ATTENTION } from "../data/toyMatrix";
-import { MiniHeatmap } from "../components/MiniHeatmap";
+import { TOKENS } from "../data/toyMatrix";
 
 /**
- * "The blind spot" — the problem/gap, placed right after the title.
- * Names the void in the literature before the build shows the fix:
- *   1) we read the attention matrix once — a single glance
- *   2) but rows sum to 1 → it's a transition matrix, built to be applied again
- *   3) the gap: no training-free way to read the multi-step structure
+ * "The blind spot" — the problem, posed BEFORE attention is formally explained.
+ * No matrix, no softmax, no eigen-anything yet (that's the build's job). Just the
+ * intuition: a word looks at another word — and we only ever read that one look.
+ *   1) the sentence + a single "glance" arrow
+ *   2) what if that glance is only step one — of something meant to repeat?
+ *   3) name the gap + punch line
  */
 
 const clampI = (f: number, r: number[], o: number[]) =>
   interpolate(f, r, o, { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-const TOKS = TOKENS.map((t) => t.text);
-
-const POWERS = ["A", "A²", "A³", "⋯", "A^∞"];
+const WORDS = TOKENS.map((t) => t.text); // the cat chased the mouse
+const WORD_Y = 470;
+const WORD_X = WORDS.map((_, i) => 960 + (i - (WORDS.length - 1) / 2) * 200);
 
 export const SlideGap = () => {
   const frame = useCurrentFrame();
 
   const headIn = clampI(frame, [4, 26], [0, 1]);
-  const matrixIn = clampI(frame, [20, 60], [0, 1]); // beat 1 — the matrix, one glance
-  const iterateIn = clampI(frame, [120, 168], [0, 1]); // beat 2 — it's a transition op
-  const gapIn = clampI(frame, [232, 268], [0, 1]); // beat 3 — name the gap
-  const punchIn = clampI(frame, [276, 308], [0, 1]);
+  const wordsIn = clampI(frame, [16, 44], [0, 1]);
+  const glanceIn = clampI(frame, [50, 82], [0, 1]); // beat 1 — one arrow
+  const iterIn = clampI(frame, [110, 142], [0, 1]); // beat 2 — and then?
+  const gapIn = clampI(frame, [196, 230], [0, 1]); // beat 3 — name the gap
+  const punchIn = clampI(frame, [238, 270], [0, 1]);
 
   const captions: Array<{ text: string; win: number[] }> = [
-    { text: "We read the attention matrix once — where each token looks, right now.", win: [30, 52, 112, 124] },
-    { text: "But every row sums to 1: it's a transition matrix, built to be applied again… and again.", win: [126, 148, 224, 236] },
-    { text: "The multi-step structure — where importance actually concentrates — goes unread.", win: [240, 262, 360, 380] },
+    { text: "A word looks at the words it cares about — and we read that one look.", win: [58, 80, 150, 160] },
+    { text: "But what if that look is only step one — of something meant to repeat?", win: [118, 140, 188, 196] },
+    { text: "What happens across many steps — where the looking actually leads — goes unread.", win: [202, 224, 304, 324] },
   ];
+
+  // one glance: "chased" (idx 2) → "cat" (idx 1)
+  const gx = WORD_X[2];
+  const cx = WORD_X[1];
 
   return (
     <AbsoluteFill style={{ background: slideBackground, color: colors.text, fontFamily: fonts.sans }}>
@@ -66,7 +71,81 @@ export const SlideGap = () => {
           transform: `translateY(${(1 - headIn) * -12}px)`,
         }}
       >
-        Attention is read in a single step
+        We read attention in a single glance
+      </div>
+
+      {/* the glance arrow (drawn above the words) */}
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
+        <defs>
+          <marker id="glance" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L7,3 L0,6 Z" fill={colors.highlight} />
+          </marker>
+        </defs>
+        <path
+          d={`M ${gx} ${WORD_Y - 34} Q ${(gx + cx) / 2} ${WORD_Y - 130} ${cx} ${WORD_Y - 34}`}
+          fill="none"
+          stroke={colors.highlight}
+          strokeWidth={3}
+          opacity={glanceIn}
+          markerEnd="url(#glance)"
+          strokeDasharray={620}
+          strokeDashoffset={620 * (1 - glanceIn)}
+        />
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          left: (gx + cx) / 2,
+          top: WORD_Y - 150,
+          transform: "translate(-50%, -50%)",
+          fontSize: type.small,
+          color: colors.highlight,
+          fontWeight: 700,
+          opacity: glanceIn,
+        }}
+      >
+        one glance
+      </div>
+
+      {/* the sentence */}
+      {WORDS.map((w, i) => (
+        <div
+          key={i}
+          style={{
+            position: "absolute",
+            left: WORD_X[i],
+            top: WORD_Y,
+            transform: "translate(-50%, -50%)",
+            fontSize: 40,
+            fontWeight: 700,
+            color: i === 1 || i === 2 ? colors.text : colors.textSecondary,
+            opacity: wordsIn,
+          }}
+        >
+          {w}
+        </div>
+      ))}
+
+      {/* beat 2 — and then? a faded trail forward */}
+      <div
+        style={{
+          position: "absolute",
+          left: WORD_X[WORDS.length - 1] + 120,
+          top: WORD_Y,
+          transform: "translateY(-50%)",
+          display: "flex",
+          alignItems: "center",
+          gap: 16,
+          opacity: iterIn,
+          color: colors.textMuted,
+          fontSize: 38,
+          fontWeight: 700,
+        }}
+      >
+        <span style={{ opacity: 0.7 }}>→</span>
+        <span style={{ opacity: 0.45 }}>→</span>
+        <span style={{ opacity: 0.25 }}>→</span>
+        <span style={{ color: colors.highlight, fontSize: 56, fontWeight: 900 }}>?</span>
       </div>
 
       {/* per-beat captions */}
@@ -78,10 +157,10 @@ export const SlideGap = () => {
             key={i}
             style={{
               position: "absolute",
-              bottom: 150,
+              top: 660,
               left: "50%",
               transform: "translateX(-50%)",
-              width: 1480,
+              width: 1380,
               textAlign: "center",
               fontSize: 30,
               lineHeight: 1.4,
@@ -94,64 +173,27 @@ export const SlideGap = () => {
         );
       })}
 
-      {/* the matrix A (one glance) */}
-      <MiniHeatmap cells={ATTENTION} cx={620} cy={520} cell={74} outline rowLabels={TOKS} colLabels={TOKS} highlightRow={2} opacity={matrixIn} rowSums />
-
-      {/* right panel: the iterate strip + gap card */}
-      <div style={{ position: "absolute", left: 1130, top: 360, width: 620, display: "flex", flexDirection: "column", gap: 26 }}>
-        {/* one-glance tag */}
-        <div style={{ opacity: matrixIn, fontSize: type.small, color: colors.textMuted, letterSpacing: "0.04em" }}>
-          ONE READ — <span style={{ color: colors.textSecondary }}>a static glance</span>
-        </div>
-
-        {/* powers of A — the unused iteration */}
-        <div style={{ opacity: iterateIn, display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-          {POWERS.map((p, i) => {
-            const solid = i === 0;
-            const stepOp = clampI(frame, [120 + i * 12, 150 + i * 12], [0, 1]);
-            return (
-              <span key={p} style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <span
-                  style={{
-                    fontFamily: fonts.mono,
-                    fontSize: solid ? 44 : 38,
-                    fontWeight: 800,
-                    color: solid ? colors.accent : colors.textMuted,
-                    opacity: solid ? 1 : 0.5 + 0.5 * stepOp,
-                  }}
-                >
-                  {p}
-                </span>
-                {i < POWERS.length - 1 && (
-                  <span style={{ color: colors.textMuted, fontSize: 26, opacity: stepOp }}>·A→</span>
-                )}
-              </span>
-            );
-          })}
-          <span style={{ marginLeft: 6, fontSize: 56, fontWeight: 900, color: colors.highlight, opacity: iterateIn }}>?</span>
-        </div>
-        <div style={{ opacity: iterateIn, fontSize: type.small, color: colors.textSecondary }}>
-          the same operator, applied again — left on the table.
-        </div>
-
-        {/* the gap card */}
-        <div
-          style={{
-            opacity: gapIn,
-            transform: `translateY(${(1 - gapIn) * 14}px)`,
-            marginTop: 8,
-            padding: "22px 26px",
-            borderRadius: 14,
-            background: colors.surface,
-            border: `1px solid ${colors.accent}`,
-            lineHeight: 1.4,
-          }}
-        >
-          <div style={{ fontSize: type.small, fontWeight: 700, color: colors.accent, marginBottom: 10 }}>The gap</div>
-          <div style={{ fontSize: 26, color: colors.text }}>
-            No principled, <b>training-free</b> way to read attention's multi-step behaviour — where probability, and so importance, truly settles.
-          </div>
-        </div>
+      {/* the gap card */}
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: 760,
+          transform: `translateX(-50%) translateY(${(1 - gapIn) * 14}px)`,
+          width: 1100,
+          opacity: gapIn,
+          padding: "22px 30px",
+          borderRadius: 14,
+          background: colors.surface,
+          border: `1px solid ${colors.accent}`,
+          textAlign: "center",
+          lineHeight: 1.4,
+        }}
+      >
+        <span style={{ fontSize: type.small, fontWeight: 700, color: colors.accent }}>The gap: </span>
+        <span style={{ fontSize: 27 }}>
+          no simple, <b>training-free</b> way to follow where that looking leads.
+        </span>
       </div>
 
       {/* punch line */}
