@@ -3,20 +3,15 @@ frontend:
   phases:
     preBuild:
       commands:
-        # Log the toolchain so we can see what Amplify actually runs.
-        - "node --version && npm --version"
-        # "Exit handler never called!" is a known npm-internal bug; updating npm
-        # to latest fixes it in most reports. (The deck builds fine locally on
-        # npm 10.8 — the failure is the image's npm, not our deps.)
-        - "npm install -g npm@latest && npm --version"
-        # Fresh, quiet install. If it still dies, dump npm's debug log so the
-        # real (masked) error is visible in the build output next time.
-        # Do NOT add --omit=optional: it drops @rollup/rollup-* and Vite then
-        # fails with MODULE_NOT_FOUND in rollup/dist/native.js.
-        - "npm ci --no-audit --no-fund --maxsockets 4 || (echo '----- npm debug log tail -----' && tail -n 200 /root/.npm/_logs/*-debug-0.log; exit 1)"
+        # No install: Amplify's `npm ci` OOM-crashes ("Exit handler never
+        # called!") on this dep tree. The site is pre-built locally and the
+        # dist/ output is committed to the repo, so CI needs neither npm nor a
+        # build step.
+        - "echo 'Skipping install — serving pre-built dist/ from the repo'"
     build:
       commands:
-        - npm run build
+        # Build is a no-op on CI; the artifact is already in dist/.
+        - "echo 'Skipping build — using committed dist/'"
   artifacts:
     baseDirectory: dist
     files:

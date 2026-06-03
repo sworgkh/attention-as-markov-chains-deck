@@ -1,7 +1,9 @@
 node_modules/
-dist/
 .DS_Store
 *.log
+
+# dist/ is intentionally committed: Amplify serves the pre-built output
+# directly (its npm ci step OOM-crashes), so the build artifact lives in git.
 
 # TypeScript build outputs (tsconfig.node.json is composite → tsc -b emits these)
 *.tsbuildinfo
