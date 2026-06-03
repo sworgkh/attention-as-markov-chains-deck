@@ -56,7 +56,7 @@ export const registry: SlideEntry[] = [
     durationInFrames: 400,
     // 1) recall matrix→park + zoom to row  2) Σ=1  3) bars  4) walker hops  5) arrows  6) chain ⇄ matrix
     stops: [50, 110, 160, 250, 310, 388],
-    transition: "zoomIn", // zooming into the matrix/row
+    transition: "zoomIn", // drill into the recalled matrix (s2 sits between s1 and s3)
   },
   {
     id: "s4-flow",
