@@ -26,22 +26,27 @@ interface GNode {
   label: string;
 }
 
+// One connected web (not two clusters): junk hub J piled with links from
+// nobodies, the authority C pointed to by a few important pages, and a bridge
+// (J→A) so the whole thing is a single graph we score two different ways.
 const NODES: GNode[] = [
-  { id: "s1", x: 320, y: 300, r: 26, kind: "spam", label: "" },
-  { id: "s2", x: 300, y: 470, r: 26, kind: "spam", label: "" },
-  { id: "s3", x: 320, y: 640, r: 26, kind: "spam", label: "" },
-  { id: "J", x: 690, y: 470, r: 50, kind: "junk", label: "J" },
-  { id: "A", x: 1180, y: 300, r: 48, kind: "important", label: "A" },
-  { id: "B", x: 1180, y: 640, r: 48, kind: "important", label: "B" },
-  { id: "C", x: 1560, y: 470, r: 52, kind: "central", label: "C" },
+  { id: "s1", x: 450, y: 310, r: 26, kind: "spam", label: "" },
+  { id: "s2", x: 350, y: 505, r: 26, kind: "spam", label: "" },
+  { id: "s3", x: 450, y: 700, r: 26, kind: "spam", label: "" },
+  { id: "J", x: 720, y: 505, r: 50, kind: "junk", label: "J" },
+  { id: "A", x: 1010, y: 330, r: 48, kind: "important", label: "A" },
+  { id: "B", x: 1010, y: 690, r: 48, kind: "important", label: "B" },
+  { id: "C", x: 1380, y: 505, r: 52, kind: "central", label: "C" },
 ];
 const NODE = Object.fromEntries(NODES.map((n) => [n.id, n])) as Record<string, GNode>;
 
-// Directed edges: many junk links, few important links.
+// Directed edges, all on ONE graph: many junk links into J, a couple of quality
+// links into C, and J→A bridging the two so it reads as a single web.
 const EDGES: Array<[string, string, boolean]> = [
   ["s1", "J", false],
   ["s2", "J", false],
   ["s3", "J", false],
+  ["J", "A", false], // bridge — keeps it one connected graph
   ["A", "C", true], // important → central
   ["B", "C", true],
 ];
@@ -117,7 +122,7 @@ export const Slide2BlindSpot = () => {
           opacity: headlineIn * (1 - p4),
         }}
       >
-        Borrowed from the web · Google's PageRank
+        Why we'll walk the chain · borrowed from PageRank
       </div>
 
       {/* Headline */}
@@ -133,7 +138,7 @@ export const Slide2BlindSpot = () => {
           transform: `translateY(${(1 - headlineIn) * -12}px)`,
         }}
       >
-        One glance isn't enough
+        Importance is recursive — not just counted
       </div>
 
       {/* Sub-label clarifying the graph is web pages */}
@@ -152,10 +157,10 @@ export const Slide2BlindSpot = () => {
 
       {/* Per-beat narration of what the graph is showing (one idea per beat) */}
       {[
-        { text: "Junk pages pile links onto J. One page — C — gets only a few, but from pages that matter.", win: [26, 46, 64, 76] },
-        { text: "Count the arrows and J wins with 3 links.", win: [84, 104, 140, 152] },
-        { text: "But J's backers are nobodies — raw counting is fooled.", win: [158, 178, 216, 228] },
-        { text: "PageRank's fix: importance flows along the links — so the page important pages point to, C, wins.", win: [232, 252, 306, 318] },
+        { text: "One web of pages. Who matters most? Two ways to score the same graph.", win: [26, 46, 64, 76] },
+        { text: "Method ① — count the inlinks: J wins with 3.", win: [84, 104, 140, 152] },
+        { text: "But J's backers are nobodies — counting is fooled.", win: [158, 178, 216, 228] },
+        { text: "Method ② — let importance flow along the links: C wins, because important pages point to it.", win: [232, 252, 306, 318] },
       ].map((c, i) => {
         const [a, b, cc, d] = c.win;
         const op = Math.min(clampInterp(frame, [a, b], [0, 1]), clampInterp(frame, [cc, d], [1, 0]));
@@ -364,7 +369,7 @@ const TokenBridge = ({ p }: { p: number }) => {
       >
         Pages or tokens — the same <span style={{ color: colors.highlight, fontWeight: 700 }}>recursive</span> importance.
         <br />
-        And here's our token attention matrix.
+        That's the walk we're about to take.
       </div>
     </div>
   );
