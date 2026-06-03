@@ -21,4 +21,11 @@ export interface SlideEntry {
    * play-then-hold. Must contain at least one stop.
    */
   stops: number[];
+
+  /**
+   * How to ENTER this slide from the previous one (forward navigation only).
+   * "zoomIn" for drilling deeper, "fade" for peer topics, "cut" for a clean
+   * break. Backward navigation always uses a fade. Default "fade".
+   */
+  transition?: "zoomIn" | "fade" | "cut";
 }
