@@ -6,6 +6,7 @@ import { SlideWalk } from "../slides/SlideWalk";
 import { Slide6Payoff } from "../slides/Slide6Payoff";
 import { Slide7Limits } from "../slides/Slide7Limits";
 import { Slide8BigIdea } from "../slides/Slide8BigIdea";
+import { SlideLinks } from "../slides/SlideLinks";
 
 /**
  * Ordered deck. Single source of truth for both the Player deck and Remotion Studio.
@@ -22,15 +23,18 @@ export const registry: SlideEntry[] = [
     component: Slide0Title,
     durationInFrames: 165,
     stops: [150],
+    noFastForward: true, // first thing after Play — let it breathe
   },
   {
     id: "build",
     title: "From layers to chains",
     component: SlideBuild,
-    durationInFrames: 432,
-    // 1) layers  2) attention + rows sum to 1  3) heads  4) λ₂-fuse → one grid
-    stops: [84, 216, 326, 420],
+    durationInFrames: 640,
+    // human-paced: 1) layers  2) zoom→Q·Kᵀ→softmax  3) the matrix + rows sum to 1
+    //  4) heads  5) λ₂-fuse → one grid
+    stops: [120, 232, 375, 498, 625],
     transition: "zoomIn",
+    noFastForward: true, // teaching-heavy spine — play at full real-time
   },
   {
     id: "s2-blindspot",
@@ -75,5 +79,14 @@ export const registry: SlideEntry[] = [
     durationInFrames: 245,
     // 1) glance→  2) walk→  3) meaning + ranking
     stops: [60, 140, 235],
+  },
+  {
+    id: "links",
+    title: "Dive deeper",
+    component: SlideLinks,
+    durationInFrames: 160,
+    // 1) heading + paper  2) the video + thanks
+    stops: [60, 150],
+    transition: "fade",
   },
 ];

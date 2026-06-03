@@ -39,27 +39,28 @@ const HEAD_X = [372, 744, 1116, 1488];
 export const SlideBuild = () => {
   const frame = useCurrentFrame();
 
-  // --- shot progressions ---
-  const layersIn = clampI(frame, [6, 60], [0, 1]);
+  // --- shot progressions (full real-time; slow enough to watch each step) ---
   const flow = (frame % 60) / 60; // looping upward flow
-  const zoom = easeBoth(frame, [96, 156], [0, 1]); // focus block grows / stack recedes
-  const qkvIn = clampI(frame, [120, 168], [0, 1]);
-  const heatIn = clampI(frame, [168, 200], [0, 1]);
-  const rowSumIn = clampI(frame, [196, 224], [0, 1]); // "every row sums to 1" sweep
-  const fan = easeBoth(frame, [232, 300], [0, 1]); // heatmap → 4 heads
-  const lambdaIn = clampI(frame, [300, 320], [0, 1]);
-  const weightsIn = clampI(frame, [338, 366], [0, 1]); // λ₂ bars grow
-  const fuse = easeBoth(frame, [372, 414], [0, 1]); // heads flow inward → one grid
+  const glow = clampI(frame, [88, 112], [0, 1]); // focus attention sub-layer lights up
+  const zoom = easeBoth(frame, [126, 192], [0, 1]); // focus block grows / stack recedes
+  const qkvIn = clampI(frame, [166, 222], [0, 1]); // Q·Kᵀ → softmax
+  const heatIn = clampI(frame, [248, 306], [0, 1]); // the matrix materializes (with words)
+  const rowSumIn = clampI(frame, [322, 366], [0, 1]); // "every row sums to 1"
+  const fan = easeBoth(frame, [392, 460], [0, 1]); // heatmap → 4 heads
+  const lambdaIn = clampI(frame, [464, 488], [0, 1]);
+  const weightsIn = clampI(frame, [512, 552], [0, 1]); // λ₂ bars grow
+  const fuse = easeBoth(frame, [560, 612], [0, 1]); // heads flow inward → one grid
 
   // camera: subtle life-drift only (the "zoom" is the block growing)
-  const camScale = 1 + easeBoth(frame, [96, 414], [0, 0.06]);
+  const camScale = 1 + easeBoth(frame, [126, 612], [0, 0.06]);
 
   // captions (one idea per waypoint)
   const captions: Array<{ text: string; win: number[] }> = [
-    { text: "One input · many layers.", win: [10, 30, 90, 102] },
-    { text: "Inside one layer: attention. After softmax, every row sums to 1.", win: [150, 172, 224, 238] },
-    { text: "And a layer isn't one matrix — it's several heads, parallel lenses.", win: [250, 272, 326, 340] },
-    { text: "Weight each head by how 'sticky' it is (λ₂) → one grid.", win: [372, 394, 600, 620] },
+    { text: "One input · many layers.", win: [14, 36, 118, 130] },
+    { text: "Inside one layer sits attention: Q·Kᵀ, then softmax.", win: [134, 156, 238, 250] },
+    { text: "The result is a matrix — and after softmax, every row sums to 1.", win: [252, 274, 374, 388] },
+    { text: "And a layer isn't one matrix — it's several heads, parallel lenses.", win: [398, 420, 500, 514] },
+    { text: "Weight each head by how 'sticky' it is (λ₂) → one grid.", win: [560, 582, 700, 720] },
   ];
 
   return (
@@ -77,11 +78,11 @@ export const SlideBuild = () => {
       {/* WORLD (single shared camera) */}
       <div style={{ position: "absolute", inset: 0, transform: `scale(${camScale})`, transformOrigin: "center" }}>
         {/* ---------- SHOT 1: layer stack ---------- */}
-        <div style={{ position: "absolute", inset: 0, opacity: layersIn * (1 - zoom) }}>
+        <div style={{ position: "absolute", inset: 0, opacity: 1 - zoom }}>
           {Array.from({ length: 8 }).map((_, k) => {
             const isFocus = k === 4;
             const y = 880 - k * 92; // bottom → top
-            const pop = clampI(frame, [6 + (7 - k) * 5, 6 + (7 - k) * 5 + 16], [0, 1]);
+            const pop = clampI(frame, [12 + k * 9, 12 + k * 9 + 20], [0, 1]); // slow bottom→top build
             return (
               <div
                 key={k}
@@ -95,7 +96,7 @@ export const SlideBuild = () => {
                   borderRadius: 12,
                   background: isFocus ? `rgba(${HEAT}, 0.16)` : colors.surface,
                   border: `1px solid ${isFocus ? `rgb(${HEAT})` : colors.border}`,
-                  boxShadow: isFocus ? `0 0 ${clampI(frame, [70, 96], [0, 26])}px rgba(${HEAT},0.5)` : "none",
+                  boxShadow: isFocus ? `0 0 ${glow * 26}px rgba(${HEAT},0.5)` : "none",
                   display: "grid",
                   placeItems: "center",
                   fontSize: 17,
