@@ -53,7 +53,7 @@ export const registry: SlideEntry[] = [
     title: "Softmax is a Markov chain",
     component: Slide3Reframe,
     durationInFrames: 400,
-    // 1) row strip  2) Σ=1  3) bars  4) walker hops  5) chased's arrows  6) full chain ⇄ matrix
+    // 1) recall matrix→park + zoom to row  2) Σ=1  3) bars  4) walker hops  5) arrows  6) chain ⇄ matrix
     stops: [50, 110, 160, 250, 310, 388],
   },
   {
@@ -61,8 +61,8 @@ export const registry: SlideEntry[] = [
     title: "Follow the flow",
     component: Slide4Flow,
     durationInFrames: 385,
-    // 1) n=1 start  2) step & wobble  3) plateau + settled  4) noise vs structure
-    stops: [50, 160, 260, 370],
+    // 1) n=1 start  2) one continuous convergence → plateau + settled  3) noise vs structure
+    stops: [50, 260, 370],
   },
   {
     id: "s5-tokenrank",

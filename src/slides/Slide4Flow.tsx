@@ -118,11 +118,12 @@ export const Slide4Flow = () => {
   const frame = useCurrentFrame();
 
   const headlineIn = clampI(frame, [2, 22], [0, 1]);
-  // Staged stepping with holds at the stops.
+  // One continuous convergence: hold at n=1 (beat 1), then animate straight to
+  // the plateau in a single sweep (beat 2). No intermediate hold.
   const steps = interpolate(
     frame,
-    [10, 45, 55, 150, 165, 250],
-    [0, 1, 1, 7, 7, STEPS_MAX],
+    [10, 45, 60, 240],
+    [0, 1, 1, STEPS_MAX],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
   const splitP = clampI(frame, [266, 300], [0, 1]); // single → split
@@ -130,8 +131,7 @@ export const Slide4Flow = () => {
 
   const captions: Array<{ text: string; win: number[] }> = [
     { text: "Why stop at one step?", win: [6, 24, 55, 70] },
-    { text: "Step the chain… the values move.", win: [78, 96, 158, 172] },
-    { text: "…then they stop moving. A plateau.", win: [176, 194, 262, 276] },
+    { text: "Step the chain — the values move, then settle into a plateau.", win: [64, 82, 250, 264] },
     { text: "No structure? The walk just flatlines.", win: [300, 318, 600, 620] },
   ];
 
