@@ -96,8 +96,13 @@ export const Deck = () => {
       return;
     }
 
+    // Play the beat over real time. Long beats (big frame spans) feel sluggish,
+    // so they play 30% faster; short beats are already snappy and stay 1:1.
+    const span = to - from;
+    const baseMs = (span / FPS) * 1000;
+    const LONG_BEAT_FRAMES = 100; // ~3.3s at 30fps
+    const durationMs = span > LONG_BEAT_FRAMES ? baseMs * 0.7 : baseMs;
     const startedAt = performance.now();
-    const durationMs = ((to - from) / FPS) * 1000;
     const tick = (now: number) => {
       const t = durationMs <= 0 ? 1 : Math.min(1, (now - startedAt) / durationMs);
       const frame = Math.round(from + (to - from) * easeInOut(t)); // eased, not linear
