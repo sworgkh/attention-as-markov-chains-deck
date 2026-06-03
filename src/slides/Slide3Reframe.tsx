@@ -122,17 +122,19 @@ export const Slide3Reframe = () => {
         );
       })}
 
-      {/* Recalled attention matrix: center → parks small in the bottom-left, stays */}
+      {/* Recalled attention matrix: opens centered & sized to MATCH Slide 1's
+          ending heatmap (center 960,672 · cell 92 · spacing 98) so the fade from
+          Slide 1 reads as the same matrix persisting; then parks bottom-left. */}
       <div
         style={{
           position: "absolute",
           left: lerp(960, 172, matrixPark),
-          top: lerp(470, 902, matrixPark),
+          top: lerp(672, 850, matrixPark),
           transform: `translate(-50%, -50%) scale(${lerp(1, 0.42, matrixPark)})`,
-          opacity: clampI(frame, [8, 22], [0, 1]),
+          opacity: 1, // the Deck's fade transition handles the cross-dissolve from Slide 1
           display: "grid",
-          gridTemplateColumns: "repeat(5, 70px)",
-          gridAutoRows: "70px",
+          gridTemplateColumns: "repeat(5, 92px)",
+          gridAutoRows: "92px",
           gap: 6,
         }}
       >
@@ -141,9 +143,9 @@ export const Slide3Reframe = () => {
             <div
               key={`mx-${i}-${j}`}
               style={{
-                width: 70,
-                height: 70,
-                borderRadius: 9,
+                width: 92,
+                height: 92,
+                borderRadius: 11,
                 background: `rgba(91,140,255,${cellAlpha(v)})`,
                 border: `2px solid ${i === FEATURED ? colors.accent : colors.border}`,
                 boxShadow: i === FEATURED ? `0 0 ${(1 - matrixPark) * 16}px ${colors.accentGlow}` : "none",
@@ -156,7 +158,7 @@ export const Slide3Reframe = () => {
         style={{
           position: "absolute",
           left: 172,
-          top: 902 + 0.42 * 200,
+          top: 956,
           transform: "translate(-50%, 0)",
           fontSize: type.caption,
           color: colors.textMuted,
