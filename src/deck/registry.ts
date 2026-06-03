@@ -1,5 +1,6 @@
 import type { SlideEntry } from "./types";
 import { Slide0Title } from "../slides/Slide0Title";
+import { SlideBuild } from "../slides/SlideBuild";
 import { Slide05Prelude } from "../slides/Slide05Prelude";
 import { Slide1Attention } from "../slides/Slide1Attention";
 import { Slide2BlindSpot } from "../slides/Slide2BlindSpot";
@@ -23,6 +24,15 @@ export const registry: SlideEntry[] = [
     durationInFrames: 165,
     // One beat: entering plays the full title reveal (0→150) and holds.
     stops: [150],
+  },
+  {
+    id: "build",
+    title: "From layers to chains",
+    component: SlideBuild,
+    durationInFrames: 432,
+    // 1) layers  2) attention + rows sum to 1  3) heads  4) λ₂-fuse → one grid
+    stops: [84, 216, 326, 420],
+    transition: "fade",
   },
   {
     id: "s0b-prelude",

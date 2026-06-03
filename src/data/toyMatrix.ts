@@ -1,16 +1,15 @@
 /**
  * Canonical toy example used across the deck: "the cat chased the mouse".
  *
- * The attention matrix below is row-stochastic (each row sums to 1) and was
- * tuned so the talk's key narrative beats fall out of the *real* math:
+ * The attention matrix below is row-stochastic (each row sums to 1). It is the
+ * canonical toy matrix from the build doc (Data §3) and the paper's numbers:
  *
- *   - After ONE step (uniform start), `mouse` looks most important
+ *   - After ONE step (uniform start): [.15, .26, .19, .10, .30] → `mouse` leads
  *     (it receives the most direct attention).
- *   - At the STEADY STATE, `cat` overtakes `mouse` — because the tokens that
- *     attend `cat` (chased, mouse) are themselves heavily attended. That is the
- *     recursive / PageRank-style importance the paper is about.
- *   - The two `the` tokens stay lowest throughout.
- *   - Convergence ratio gives a second eigenvalue λ₂ ≈ 0.37.
+ *   - At the STEADY STATE (TokenRank): [.131, .294, .229, .067, .280] → `cat`
+ *     overtakes `mouse`, because the tokens that attend `cat` are themselves
+ *     heavily attended (recursive / PageRank-style importance).
+ *   - The two `the` tokens stay lowest throughout. λ₂ ≈ 0.37; settles by ~iter 7.
  *
  * All numbers shown in the slides are computed from POWER_ITERATION below, so
  * the visuals never contradict the math.
@@ -40,11 +39,11 @@ export const SENTENCE = "the cat chased the mouse";
  * Row i is token i's softmax-normalized attention distribution.
  */
 export const ATTENTION: number[][] = [
-  [0.05, 0.2, 0.0, 0.05, 0.7], // the(0)  -> mostly mouse
-  [0.05, 0.05, 0.5, 0.05, 0.35], // cat    -> chased, mouse
-  [0.05, 0.5, 0.05, 0.05, 0.35], // chased -> cat, mouse
-  [0.05, 0.05, 0.05, 0.05, 0.8], // the(3)  -> mostly mouse
-  [0.05, 0.55, 0.35, 0.0, 0.05], // mouse  -> cat, chased (funnels to subject)
+  [0.45, 0.3, 0.1, 0.05, 0.1], // the(0)
+  [0.1, 0.4, 0.3, 0.05, 0.15], // cat
+  [0.05, 0.4, 0.1, 0.05, 0.4], // chased -> cat, mouse
+  [0.05, 0.05, 0.1, 0.3, 0.5], // the(3) -> mouse
+  [0.1, 0.15, 0.35, 0.05, 0.35], // mouse -> chased, cat
 ];
 
 const N = TOKENS.length;
