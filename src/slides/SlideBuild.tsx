@@ -79,6 +79,9 @@ export const SlideBuild = () => {
       <div style={{ position: "absolute", inset: 0, transform: `scale(${camScale})`, transformOrigin: "center" }}>
         {/* ---------- SHOT 1: layer stack ---------- */}
         <div style={{ position: "absolute", inset: 0, opacity: 1 - zoom }}>
+          {/* upward token-flow: a pulse travels up through the layers (behind the blocks) */}
+          <div style={{ position: "absolute", left: CX, top: 250, width: 3, height: 620, transform: "translateX(-50%)", background: "rgba(91,140,255,0.10)", borderRadius: 2 }} />
+          <div style={{ position: "absolute", left: CX, top: lerp(872, 250, flow), width: 12, height: 12, transform: "translate(-50%, -50%)", borderRadius: "50%", background: colors.accent, boxShadow: `0 0 16px ${colors.accentGlow}`, opacity: 0.85 }} />
           {Array.from({ length: 8 }).map((_, k) => {
             const isFocus = k === 4;
             const y = 880 - k * 92; // bottom → top
@@ -108,8 +111,6 @@ export const SlideBuild = () => {
               </div>
             );
           })}
-          {/* upward flow shimmer */}
-          <div style={{ position: "absolute", left: CX - 4, top: 200, width: 8, height: 700, transform: "translateX(-50%)", background: `linear-gradient(to top, transparent, rgba(74,127,214,0.5), transparent)`, opacity: 0.5 * (1 - flow) + 0.2, maskImage: "linear-gradient(to top, transparent, black, transparent)" }} />
           <div style={{ position: "absolute", left: CX, top: 960, transform: "translate(-50%,-50%)", fontSize: type.small, color: colors.textMuted }}>tokens in</div>
         </div>
 
