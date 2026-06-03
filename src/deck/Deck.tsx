@@ -9,7 +9,9 @@ import { easeInOut, lerp, prefersReducedMotion } from "../anim";
 type TransType = "zoomIn" | "fade" | "cut";
 
 export const Deck = () => {
-  const { slide, stop, mode, seq, next, prev } = useDeckNavigation(registry);
+  // Start screen: the deck holds on frame 0 until the presenter hits Play.
+  const [started, setStarted] = useState(false);
+  const { slide, stop, mode, seq, next, prev } = useDeckNavigation(registry, started);
 
   // Active (incoming) slide player — driven by the scrub effect.
   const playerRef = useRef<PlayerRef>(null);
@@ -86,6 +88,7 @@ export const Deck = () => {
     const player = playerRef.current;
     if (!player) return;
     cancelAnimationFrame(rafRef.current);
+    if (!started) return; // hold on frame 0 behind the start screen
 
     const from = shownFrameRef.current;
     const to = targetFrame;
@@ -114,7 +117,20 @@ export const Deck = () => {
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
     // seq forces this to run on every accepted transition, even to the same stop.
-  }, [slide, stop, mode, seq, targetFrame]);
+  }, [slide, stop, mode, seq, targetFrame, started]);
+
+  // Before start: Play / →  / Space / Enter begins the presentation.
+  useEffect(() => {
+    if (started) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (["Enter", " ", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        setStarted(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started]);
 
   // Cleanup on unmount.
   useEffect(() => () => {
@@ -247,6 +263,59 @@ export const Deck = () => {
         disabled={atEnd}
         style={{ ...edgeZone, right: 0, cursor: atEnd ? "default" : "pointer" }}
       />
+
+      {/* Start screen — hold here until Play */}
+      {!started && (
+        <div
+          onClick={() => setStarted(true)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 50,
+            background: `radial-gradient(120% 120% at 50% 0%, ${colors.bgGradientTop} 0%, ${colors.bgGradientBottom} 75%)`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 28,
+            cursor: "pointer",
+            fontFamily: fonts.sans,
+            color: colors.text,
+          }}
+        >
+          <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: colors.accent }}>
+            Paper Presentation
+          </div>
+          <div style={{ fontSize: 56, fontWeight: 800, textAlign: "center", maxWidth: 1200, lineHeight: 1.15 }}>
+            Attention as Discrete-Time Markov Chains
+          </div>
+          <button
+            aria-label="Start presentation"
+            onClick={(e) => {
+              e.stopPropagation();
+              setStarted(true);
+            }}
+            style={{
+              marginTop: 12,
+              width: 108,
+              height: 108,
+              borderRadius: "50%",
+              border: `2px solid ${colors.accent}`,
+              background: "rgba(91,140,255,0.14)",
+              color: colors.accent,
+              display: "grid",
+              placeItems: "center",
+              cursor: "pointer",
+              boxShadow: `0 0 40px ${colors.accentGlow}`,
+            }}
+          >
+            <span style={{ fontSize: 44, marginLeft: 8, lineHeight: 1 }}>▶</span>
+          </button>
+          <div style={{ fontSize: 18, color: colors.textMuted }}>
+            click play or press <kbd style={{ color: colors.textSecondary }}>→</kbd> · then arrows to navigate
+          </div>
+        </div>
+      )}
     </div>
   );
 };
