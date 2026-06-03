@@ -104,7 +104,8 @@ export const Deck = () => {
     const span = to - from;
     const baseMs = (span / FPS) * 1000;
     const LONG_BEAT_FRAMES = 100; // ~3.3s at 30fps
-    const durationMs = span > LONG_BEAT_FRAMES ? baseMs * 0.7 : baseMs;
+    const speedup = !entry.noFastForward && span > LONG_BEAT_FRAMES ? 0.7 : 1;
+    const durationMs = baseMs * speedup;
     const startedAt = performance.now();
     const tick = (now: number) => {
       const t = durationMs <= 0 ? 1 : Math.min(1, (now - startedAt) / durationMs);

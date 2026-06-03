@@ -28,4 +28,10 @@ export interface SlideEntry {
    * break. Backward navigation always uses a fade. Default "fade".
    */
   transition?: "zoomIn" | "fade" | "cut";
+
+  /**
+   * Opt out of the "long beats play 30% faster" speedup. Use for teaching-heavy
+   * slides that need to play at full real-time so each step is watchable.
+   */
+  noFastForward?: boolean;
 }
