@@ -14,14 +14,22 @@ const LinkRow = ({
   icon,
   title,
   meta,
+  href,
   appear,
 }: {
   icon: string;
   title: string;
   meta: string;
+  href: string;
   appear: number;
 }) => (
-  <div
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    // Don't let the click bubble to the deck's navigation handlers.
+    onClick={(e) => e.stopPropagation()}
+    onMouseDown={(e) => e.stopPropagation()}
     style={{
       display: "flex",
       alignItems: "center",
@@ -33,6 +41,10 @@ const LinkRow = ({
       border: `1px solid ${colors.border}`,
       opacity: appear,
       transform: `translateY(${(1 - appear) * 18}px)`,
+      textDecoration: "none",
+      color: colors.text,
+      cursor: "pointer",
+      pointerEvents: "auto",
     }}
   >
     <div
@@ -55,7 +67,7 @@ const LinkRow = ({
       <div style={{ fontSize: type.h3, fontWeight: 700 }}>{title}</div>
       <div style={{ fontSize: type.small, color: colors.textSecondary, fontFamily: fonts.mono }}>{meta}</div>
     </div>
-  </div>
+  </a>
 );
 
 export const SlideLinks = () => {
@@ -85,18 +97,21 @@ export const SlideLinks = () => {
         icon="↗"
         title="Attention as Discrete-Time Markov Chains"
         meta="Erel, Dünkel et al., 2025 · arxiv.org/abs/2507.17657 · yoterel.github.io/attention_chains"
+        href="https://arxiv.org/abs/2507.17657"
         appear={r1}
       />
       <LinkRow
         icon="▶"
         title="Attention in transformers, visually explained"
         meta="3Blue1Brown · youtu.be/eMlx5fFNoYc"
+        href="https://youtu.be/eMlx5fFNoYc"
         appear={r2}
       />
       <LinkRow
         icon="↗"
         title="Built with Remotion"
         meta="this deck is React code · remotion.dev"
+        href="https://www.remotion.dev"
         appear={r3}
       />
 
