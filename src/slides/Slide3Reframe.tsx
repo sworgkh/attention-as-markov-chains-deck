@@ -59,7 +59,11 @@ const CAPTIONS: Array<{ text: string; win: [number, number, number, number] }> =
 export const Slide3Reframe = () => {
   const frame = useCurrentFrame();
 
-  const stripIn = clampI(frame, [8, 40], [0, 1]);
+  // The attention matrix is recalled at center, then parks (small) in the
+  // bottom-left corner as a persistent reference; chased's row "zooms" out to
+  // become the center strip. Fits inside beat 1 so downstream timing is unchanged.
+  const matrixPark = clampI(frame, [10, 40], [0, 1]);
+  const stripIn = clampI(frame, [22, 48], [0, 1]);
   const addedCount = frame < 58 ? 0 : Math.min(5, Math.floor((frame - 58) / 9) + 1);
   const runningSum = ROW.slice(0, addedCount).reduce((a, b) => a + b, 0);
   const sumIn = clampI(frame, [56, 70], [0, 1]);
@@ -117,6 +121,50 @@ export const Slide3Reframe = () => {
           </div>
         );
       })}
+
+      {/* Recalled attention matrix: center → parks small in the bottom-left, stays */}
+      <div
+        style={{
+          position: "absolute",
+          left: lerp(960, 172, matrixPark),
+          top: lerp(470, 902, matrixPark),
+          transform: `translate(-50%, -50%) scale(${lerp(1, 0.42, matrixPark)})`,
+          opacity: clampI(frame, [8, 22], [0, 1]),
+          display: "grid",
+          gridTemplateColumns: "repeat(5, 70px)",
+          gridAutoRows: "70px",
+          gap: 6,
+        }}
+      >
+        {ATTENTION.map((row, i) =>
+          row.map((v, j) => (
+            <div
+              key={`mx-${i}-${j}`}
+              style={{
+                width: 70,
+                height: 70,
+                borderRadius: 9,
+                background: `rgba(91,140,255,${cellAlpha(v)})`,
+                border: `2px solid ${i === FEATURED ? colors.accent : colors.border}`,
+                boxShadow: i === FEATURED ? `0 0 ${(1 - matrixPark) * 16}px ${colors.accentGlow}` : "none",
+              }}
+            />
+          )),
+        )}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 172,
+          top: 902 + 0.42 * 200,
+          transform: "translate(-50%, 0)",
+          fontSize: type.caption,
+          color: colors.textMuted,
+          opacity: matrixPark,
+        }}
+      >
+        attention matrix
+      </div>
 
       {/* ---- Beats 1–3: the row strip + sum + bars ---- */}
       <div style={{ position: "absolute", inset: 0, opacity: stripFade }}>

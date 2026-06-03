@@ -99,11 +99,29 @@ export const Slide2BlindSpot = () => {
         fontFamily: fonts.sans,
       }}
     >
+      {/* Eyebrow: name the analogy explicitly — this is Google's PageRank on web pages */}
+      <div
+        style={{
+          position: "absolute",
+          top: 78,
+          width: "100%",
+          textAlign: "center",
+          fontSize: type.caption,
+          fontWeight: 700,
+          letterSpacing: "0.18em",
+          textTransform: "uppercase",
+          color: colors.accent,
+          opacity: headlineIn * (1 - p4),
+        }}
+      >
+        Borrowed from the web · Google's PageRank
+      </div>
+
       {/* Headline */}
       <div
         style={{
           position: "absolute",
-          top: 110,
+          top: 116,
           width: "100%",
           textAlign: "center",
           fontSize: type.h2,
@@ -113,6 +131,20 @@ export const Slide2BlindSpot = () => {
         }}
       >
         One glance isn't enough
+      </div>
+
+      {/* Sub-label clarifying the graph is web pages */}
+      <div
+        style={{
+          position: "absolute",
+          top: 250,
+          left: 300,
+          fontSize: type.small,
+          color: colors.textMuted,
+          opacity: headlineIn * (1 - p4),
+        }}
+      >
+        every node is a <span style={{ color: colors.textSecondary }}>web page</span>; every arrow, a link
       </div>
 
       {/* Web graph (fades out during morph) */}
