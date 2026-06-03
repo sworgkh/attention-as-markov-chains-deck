@@ -37,18 +37,18 @@ const ROW_H = 92;
 export const SlideWalk = () => {
   const frame = useCurrentFrame();
 
-  const morph = clampI(frame, [10, 80], [0, 1]); // master: chain built
+  const morph = clampI(frame, [10, 92], [0, 1]); // master: chain built (word-flight ~15% slower)
   // The matrix becomes the chain: each token word flies from its row to its
   // node circle, the rest of the matrix fades, and the edges build — in parallel.
-  const wordMove = easeOut(frame, [16, 74], [0, 1]);
-  const cellFade = clampI(frame, [24, 72], [0, 1]);
-  const circlesIn = clampI(frame, [34, 80], [0, 1]);
-  const edgeDraw = clampI(frame, [44, 88], [0, 1]);
-  const walkerIn = clampI(frame, [96, 124], [0, 1]);
-  const barsIn = clampI(frame, [104, 134], [0, 1]);
-  const stepF = STEPS * easeOut(frame, [164, 300], [0, 1]); // decelerating power iteration
-  const settled = clampI(frame, [306, 338], [0, 1]);
-  const reorder = clampI(frame, [330, 384], [0, 1]); // bars re-sort to podium
+  const wordMove = easeOut(frame, [16, 84], [0, 1]);
+  const cellFade = clampI(frame, [24, 82], [0, 1]);
+  const circlesIn = clampI(frame, [36, 92], [0, 1]);
+  const edgeDraw = clampI(frame, [48, 100], [0, 1]);
+  const walkerIn = clampI(frame, [112, 140], [0, 1]);
+  const barsIn = clampI(frame, [120, 150], [0, 1]);
+  const stepF = STEPS * easeOut(frame, [180, 316], [0, 1]); // decelerating power iteration
+  const settled = clampI(frame, [322, 354], [0, 1]);
+  const reorder = clampI(frame, [346, 400], [0, 1]); // bars re-sort to podium
 
   // current state vector (interpolated between integer steps)
   const whole = Math.min(STEPS, Math.floor(stepF));
@@ -64,10 +64,10 @@ export const SlideWalk = () => {
   const wy = lerp(NODE_Y(fromNode), NODE_Y(toNode), frac);
 
   const captions: Array<{ text: string; win: number[] }> = [
-    { text: "The matrix is a Markov chain. Let's walk it.", win: [12, 32, 92, 104] },
-    { text: "Start anywhere — the bars are the odds of where you are.", win: [104, 124, 158, 170] },
-    { text: "Step, step, step… the odds move less and less, then stop.", win: [172, 192, 304, 316] },
-    { text: "Settled = TokenRank. cat overtakes mouse — recursive importance.", win: [320, 340, 600, 620] },
+    { text: "The matrix is a Markov chain. Let's walk it.", win: [12, 32, 108, 120] },
+    { text: "Start anywhere — the bars are the odds of where you are.", win: [120, 140, 174, 186] },
+    { text: "Step, step, step… the odds move less and less, then stop.", win: [188, 208, 320, 332] },
+    { text: "Settled = TokenRank. cat overtakes mouse — recursive importance.", win: [336, 356, 600, 620] },
   ];
 
   return (

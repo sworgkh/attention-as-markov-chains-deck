@@ -49,9 +49,9 @@ export const registry: SlideEntry[] = [
     id: "walk",
     title: "Walk the chain",
     component: SlideWalk,
-    durationInFrames: 415,
-    // 1) grid→chain  2) walker + state bars  3) iterate (decelerating)  4) plateau → TokenRank
-    stops: [84, 150, 320, 400],
+    durationInFrames: 432,
+    // 1) grid→chain (word-flight)  2) walker + state bars  3) iterate (decelerating)  4) plateau → TokenRank
+    stops: [100, 166, 336, 416],
     transition: "fade",
   },
   {
