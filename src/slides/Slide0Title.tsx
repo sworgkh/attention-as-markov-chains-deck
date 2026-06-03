@@ -163,6 +163,11 @@ export const Slide0Title = () => {
           arXiv ↗ <span style={{ color: colors.textMuted }}>arxiv.org/abs/2507.17657</span>
         </span>
       </div>
+
+      {/* Figure attribution */}
+      <p style={{ ...fadeUp(frame, 142), fontSize: type.caption, color: colors.textMuted, marginTop: 28 }}>
+        Figures © Erel et al. · reproduced for academic presentation
+      </p>
     </AbsoluteFill>
   );
 };

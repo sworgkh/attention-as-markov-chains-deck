@@ -16,8 +16,8 @@ const clampI = (f: number, r: number[], o: number[]) =>
   interpolate(f, r, o, { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
 const CARD_W = 480;
-const CARD_H = 440;
-const CARD_Y = 320;
+const CARD_H = 470;
+const CARD_Y = 310;
 const CARD_X = [180, 720, 1260];
 
 const Card = ({ x, appear, title, children }: { x: number; appear: number; title: string; children: React.ReactNode }) => (
@@ -75,20 +75,16 @@ export const Slide6Payoff = () => {
         );
       })}
 
-      {/* Card 1 — Segmentation (real figures from the paper) */}
+      {/* Card 1 — Segmentation (real figure from the paper: cat/tie part segmentation) */}
       <Card x={CARD_X[0]} appear={c1} title="Zero-shot segmentation">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
-          <PaperImage file="seg_input.png" size={110} label="input" />
-          <span style={{ color: colors.textMuted, fontSize: 28 }}>→</span>
-          <PaperImage file="seg_baseline.png" size={110} label="1 step" />
-          <span style={{ color: colors.textMuted, fontSize: 28 }}>→</span>
-          <PaperImage file="seg_ours.png" size={110} label="multi-bounce" />
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
+          <PaperImage file="seg_parts.png" size={212} height={277} fit="cover" rounded={10} />
         </div>
         <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ background: colors.highlight, color: "#0a0e16", fontWeight: 800, padding: "4px 14px", borderRadius: 20, fontSize: type.small }}>
             SOTA
           </span>
-          <span style={{ color: colors.textSecondary, fontSize: type.small }}>objects, no labels</span>
+          <span style={{ color: colors.textSecondary, fontSize: type.small }}>set a token → that part</span>
         </div>
       </Card>
 

@@ -9,21 +9,25 @@ import { colors, fonts, type } from "../theme";
 export const PaperImage = ({
   file,
   size,
+  height,
   label,
   rounded = 10,
+  fit = "cover",
 }: {
   file: string;
   size: number;
+  height?: number;
   label?: string;
   rounded?: number;
+  fit?: "cover" | "contain";
 }) => (
   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
     <Img
       src={staticFile(`paper/${file}`)}
       style={{
         width: size,
-        height: size,
-        objectFit: "cover",
+        height: height ?? size,
+        objectFit: fit,
         borderRadius: rounded,
         border: `1px solid ${colors.border}`,
       }}
