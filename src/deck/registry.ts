@@ -1,5 +1,6 @@
 import type { SlideEntry } from "./types";
 import { Slide0Title } from "../slides/Slide0Title";
+import { Slide05Prelude } from "../slides/Slide05Prelude";
 import { Slide1Attention } from "../slides/Slide1Attention";
 import { Slide2BlindSpot } from "../slides/Slide2BlindSpot";
 import { Slide3Reframe } from "../slides/Slide3Reframe";
@@ -22,6 +23,14 @@ export const registry: SlideEntry[] = [
     durationInFrames: 165,
     // One beat: entering plays the full title reveal (0→150) and holds.
     stops: [150],
+  },
+  {
+    id: "s0b-prelude",
+    title: "Where attention lives",
+    component: Slide05Prelude,
+    durationInFrames: 280,
+    // 1) stack builds  2) attention glows  3) zoom in  4) Q·Kᵀ→softmax→heatmap
+    stops: [60, 120, 195, 265],
   },
   {
     id: "s1-attention",
