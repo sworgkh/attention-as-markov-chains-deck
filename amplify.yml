@@ -1,0 +1,22 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        # Amplify's default `npm ci --cache .npm --prefer-offline` reads a
+        # restored npm cache that can be partial/corrupt (see "Unable to write
+        # cache: 404" in the build log) and extracts large native packages
+        # (Rollup, esbuild, Remotion's Rust compositor) with unbounded
+        # concurrency — which OOM-kills npm ("Exit handler never called!").
+        # Fresh install + capped sockets keeps peak memory in check.
+        # NOTE: do NOT add --omit=optional — it drops @rollup/rollup-* and Vite
+        # then fails with MODULE_NOT_FOUND in rollup/dist/native.js.
+        - npm ci --no-audit --no-fund --maxsockets 4
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    # Vite outputs the static site here.
+    baseDirectory: dist
+    files:
+      - '**/*'
