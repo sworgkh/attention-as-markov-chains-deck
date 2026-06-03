@@ -63,7 +63,8 @@ export const SlideLinks = () => {
   const headIn = clampI(frame, [4, 26], [0, 1]);
   const r1 = clampI(frame, [30, 58], [0, 1]);
   const r2 = clampI(frame, [70, 98], [0, 1]);
-  const thanksIn = clampI(frame, [110, 140], [0, 1]);
+  const r3 = clampI(frame, [110, 138], [0, 1]);
+  const thanksIn = clampI(frame, [152, 182], [0, 1]);
 
   return (
     <AbsoluteFill
@@ -91,6 +92,12 @@ export const SlideLinks = () => {
         title="Attention in transformers, visually explained"
         meta="3Blue1Brown · youtu.be/eMlx5fFNoYc"
         appear={r2}
+      />
+      <LinkRow
+        icon="↗"
+        title="Built with Remotion"
+        meta="this deck is React code · remotion.dev"
+        appear={r3}
       />
 
       <div style={{ marginTop: 18, fontSize: type.h3, color: colors.textSecondary, opacity: thanksIn }}>
