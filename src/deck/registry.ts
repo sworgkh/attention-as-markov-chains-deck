@@ -4,6 +4,7 @@ import { SlideGap } from "../slides/SlideGap";
 import { SlideBuild } from "../slides/SlideBuild";
 import { Slide2BlindSpot } from "../slides/Slide2BlindSpot";
 import { SlideWalk } from "../slides/SlideWalk";
+import { SlideHeads } from "../slides/SlideHeads";
 import { SlideCoreIdeas } from "../slides/SlideCoreIdeas";
 import { Slide6Payoff } from "../slides/Slide6Payoff";
 import { SlideEdges } from "../slides/SlideEdges";
@@ -14,9 +15,10 @@ import { SlideLinks } from "../slides/SlideLinks";
 /**
  * Ordered deck. Single source of truth for both the Player deck and Remotion Studio.
  *
- * Compact spine — one teaching arc, then one wind-down to a single climax:
+ * Spine = a clean staircase, then one wind-down to a single climax:
  *   Setup    — title → gap (attention read in one glance; posed before it's explained)
- *   Idea     — build → blindspot (PageRank) → walk (TokenRank)
+ *   Reveal   — build (attention → matrix → distribution → it's a Markov chain)
+ *   Apply    — blindspot (PageRank, why-we-walk) → walk (TokenRank) → heads (λ₂ refinement)
  *   Pivot/Payoff — core-ideas ("the whole idea") → payoff (it works, 0 params)
  *   Step back — edges (limits + future) → lens (our course + my read)
  *   Climax   — big idea (the one line + takeaway) → links (thanks)
@@ -44,10 +46,10 @@ export const registry: SlideEntry[] = [
     id: "build",
     title: "From layers to chains",
     component: SlideBuild,
-    durationInFrames: 830,
-    // human-paced: 1) layers  2) Q/K/V + softmax (revealed & held)  3) the matrix + rows sum to 1
-    //  4) heads (with λ₂)  5) what λ₂ *means* (revealed & held)  6) λ₂-fuse → one grid
-    stops: [120, 264, 400, 552, 700, 808],
+    durationInFrames: 540,
+    // clean staircase: 1) layers  2) Q/K/V + softmax  3) the matrix + rows sum to 1
+    //  4) THE REVEAL — distributions ⇒ a Markov chain (heads/λ₂ are a later slide)
+    stops: [120, 264, 400, 520],
     transition: "zoomIn",
     noFastForward: true, // teaching-heavy spine — play at full real-time
   },
@@ -67,6 +69,15 @@ export const registry: SlideEntry[] = [
     durationInFrames: 432,
     // 1) grid→chain (word-flight)  2) walker + state bars  3) iterate (decelerating)  4) plateau → TokenRank
     stops: [100, 166, 336, 416],
+    transition: "fade",
+  },
+  {
+    id: "heads",
+    title: "Not one chain — several",
+    component: SlideHeads,
+    durationInFrames: 320,
+    // the multi-head λ₂ refinement, after the walk: 1) several heads  2) λ₂ = stickiness  3) weight by λ₂
+    stops: [90, 200, 300],
     transition: "fade",
   },
   {
