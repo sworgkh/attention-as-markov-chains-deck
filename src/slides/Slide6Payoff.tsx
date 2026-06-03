@@ -33,7 +33,7 @@ const Card = ({ x, appear, title, children }: { x: number; appear: number; title
       border: `1px solid ${colors.border}`,
       opacity: appear,
       transform: `translateY(${(1 - appear) * 26}px)`,
-      padding: 36,
+      padding: 40,
       display: "flex",
       flexDirection: "column",
       gap: 22,
@@ -80,7 +80,7 @@ export const Slide6Payoff = () => {
         <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
           <PaperImage file="seg_parts.png" size={212} height={277} fit="cover" rounded={10} />
         </div>
-        <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 12 }}>
+        <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 12, borderTop: `1px solid ${colors.border}`, paddingTop: 18 }}>
           <span style={{ background: colors.highlight, color: "#0a0e16", fontWeight: 800, padding: "4px 14px", borderRadius: 20, fontSize: type.small }}>
             SOTA
           </span>
@@ -94,7 +94,7 @@ export const Slide6Payoff = () => {
           <Metric label="IS" dir="up" />
           <Metric label="FID" dir="down" />
         </div>
-        <div style={{ marginTop: "auto", color: colors.textSecondary, fontSize: type.small }}>
+        <div style={{ marginTop: "auto", color: colors.textSecondary, fontSize: type.small, borderTop: `1px solid ${colors.border}`, paddingTop: 18 }}>
           better quality <span style={{ color: colors.textMuted }}>+</span> diversity
         </div>
       </Card>
@@ -118,7 +118,7 @@ export const Slide6Payoff = () => {
             );
           })}
         </div>
-        <div style={{ marginTop: "auto", color: colors.textSecondary, fontSize: type.small }}>
+        <div style={{ marginTop: "auto", color: colors.textSecondary, fontSize: type.small, borderTop: `1px solid ${colors.border}`, paddingTop: 18 }}>
           weight heads by chain <span style={{ color: colors.highlight }}>stickiness</span>
         </div>
       </Card>

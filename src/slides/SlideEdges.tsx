@@ -12,14 +12,12 @@ const clampI = (f: number, r: number[], o: number[]) =>
 const Side = ({
   x,
   appear,
-  icon,
   title,
   accent,
   items,
 }: {
   x: number;
   appear: number;
-  icon: string;
   title: string;
   accent: string;
   items: React.ReactNode[];
@@ -38,7 +36,7 @@ const Side = ({
     }}
   >
     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <span style={{ fontSize: 38 }}>{icon}</span>
+      <div style={{ width: 16, height: 16, borderRadius: 5, background: accent }} />
       <div style={{ fontSize: type.h3, fontWeight: 700 }}>{title}</div>
     </div>
     <div style={{ height: 2, background: accent, opacity: 0.5 }} />
@@ -80,7 +78,6 @@ export const SlideEdges = () => {
       <Side
         x={150}
         appear={left}
-        icon="⛔"
         title="Where it stops"
         accent={colors.bad}
         items={[
@@ -93,7 +90,6 @@ export const SlideEdges = () => {
       <Side
         x={1070}
         appear={right}
-        icon="🚀"
         title="Where it goes"
         accent={colors.accent}
         items={[

@@ -19,13 +19,11 @@ const CARD_X = [300, 1000];
 const Card = ({
   x,
   appear,
-  icon,
   title,
   children,
 }: {
   x: number;
   appear: number;
-  icon: string;
   title: string;
   children: React.ReactNode;
 }) => (
@@ -39,28 +37,15 @@ const Card = ({
       borderRadius: 22,
       background: colors.surface,
       border: `1px solid ${colors.border}`,
+      borderTop: `3px solid ${colors.accent}`,
       opacity: appear,
       transform: `translateY(${(1 - appear) * 26}px)`,
-      padding: 44,
+      padding: 48,
       display: "flex",
       flexDirection: "column",
-      gap: 24,
+      gap: 22,
     }}
   >
-    <div
-      style={{
-        width: 68,
-        height: 68,
-        borderRadius: 16,
-        background: "rgba(91,140,255,0.14)",
-        border: `1px solid ${colors.accent}`,
-        display: "grid",
-        placeItems: "center",
-        fontSize: 34,
-      }}
-    >
-      {icon}
-    </div>
     <div style={{ fontSize: type.h3, fontWeight: 700 }}>{title}</div>
     <div style={{ fontSize: 30, color: colors.textSecondary, lineHeight: 1.5 }}>{children}</div>
   </div>
@@ -90,13 +75,13 @@ export const SlideCoreIdeas = () => {
         So — here's the whole idea
       </div>
 
-      <Card x={CARD_X[0]} appear={c1} icon="💡" title="Central thesis">
+      <Card x={CARD_X[0]} appear={c1} title="Central thesis">
         A softmax attention matrix <b style={{ color: colors.text }}>is</b> the transition matrix of a discrete-time
         Markov chain over tokens. Attention should be <span style={{ color: colors.accent }}>walked</span>, not glanced
         at.
       </Card>
 
-      <Card x={CARD_X[1]} appear={c2} icon="⚙️" title="Methodology">
+      <Card x={CARD_X[1]} appear={c2} title="Methodology">
         Treat rows as transition probabilities, then apply Markov-chain theory: matrix powers (power iteration), the
         stationary distribution (<span style={{ color: colors.highlight }}>TokenRank</span>), and eigenvalues (
         <span style={{ fontFamily: fonts.mono, color: colors.highlight }}>λ₂</span>). Validated on pretrained ViTs &amp;
