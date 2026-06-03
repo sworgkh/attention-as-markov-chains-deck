@@ -16,7 +16,6 @@ const clampI = (f: number, r: number[], o: number[]) =>
 const easeOut = (f: number, r: number[], o: number[]) =>
   interpolate(f, r, o, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const BLUE = "#4a7fd6"; // the walker / vectors
 
 const GX = 620;
 const GY = 560;
@@ -104,21 +103,21 @@ export const SlideWalk = () => {
           const r = 40 + (reorder > 0 ? (rankSteady.indexOf(i) === 0 ? 10 * reorder : 0) : 0);
           return (
             <g key={i}>
-              <circle cx={NODE_X(i)} cy={NODE_Y(i)} r={r} fill={colors.surfaceRaised} stroke={`rgb(${HEAT})`} strokeWidth={2} />
+              <circle cx={NODE_X(i)} cy={NODE_Y(i)} r={r} fill={colors.surfaceRaised} stroke={rankSteady[0] === i && reorder > 0.4 ? colors.highlight : `rgb(${HEAT})`} strokeWidth={2} />
               <text x={NODE_X(i)} y={NODE_Y(i) + 7} fill={colors.text} fontSize={20} textAnchor="middle" fontFamily={fonts.sans}>{t.text}</text>
             </g>
           );
         })}
-        {/* walker */}
+        {/* walker (amber = the "importance" traversing the chain → the winner) */}
         {walkerIn > 0 && morph > 0.5 && (
-          <circle cx={wx} cy={wy} r={16} fill={BLUE} opacity={walkerIn} style={{ filter: `drop-shadow(0 0 12px ${BLUE})` }} />
+          <circle cx={wx} cy={wy} r={16} fill={colors.highlight} opacity={walkerIn} style={{ filter: `drop-shadow(0 0 12px ${colors.highlightGlow})` }} />
         )}
       </svg>
 
       {/* state-vector bars (right) → re-sort to podium */}
       <div style={{ position: "absolute", inset: 0, opacity: barsIn }}>
         {/* Δ readout */}
-        <div style={{ position: "absolute", left: BAR_X, top: ROW0 - 70, fontFamily: fonts.mono, fontSize: 26, color: settled > 0.5 ? `rgb(${HEAT})` : colors.textSecondary, fontWeight: 700 }}>
+        <div style={{ position: "absolute", left: BAR_X, top: ROW0 - 70, fontFamily: fonts.mono, fontSize: 26, color: settled > 0.5 ? colors.highlight : colors.textSecondary, fontWeight: 700 }}>
           {settled > 0.5 ? "✓ settled = TokenRank" : `Δ = ${delta.toFixed(4)}`}
         </div>
         {TOKENS.map((t, i) => {
@@ -128,12 +127,12 @@ export const SlideWalk = () => {
           const top = rankSteady[0] === i;
           return (
             <div key={i} style={{ position: "absolute", left: BAR_X, top: y, height: 56 }}>
-              <span style={{ position: "absolute", left: -20, top: 28, transform: "translate(-100%,-50%)", fontSize: 28, fontWeight: 700, color: top && reorder > 0.4 ? `rgb(${HEAT})` : colors.text }}>{t.text}</span>
-              <div style={{ width: (val / 0.32) * BAR_MAX, height: 56, borderRadius: 9, background: top && reorder > 0.4 ? `rgb(${HEAT})` : BLUE, display: "flex", alignItems: "center", justifyContent: "flex-end", paddingRight: 14, fontFamily: fonts.mono, fontSize: 24, fontWeight: 700, color: "#0a0e16" }}>
+              <span style={{ position: "absolute", left: -20, top: 28, transform: "translate(-100%,-50%)", fontSize: 28, fontWeight: 700, color: top && reorder > 0.4 ? colors.highlight : colors.text }}>{t.text}</span>
+              <div style={{ width: (val / 0.32) * BAR_MAX, height: 56, borderRadius: 9, background: top && reorder > 0.4 ? colors.highlight : colors.accent, display: "flex", alignItems: "center", justifyContent: "flex-end", paddingRight: 14, fontFamily: fonts.mono, fontSize: 24, fontWeight: 700, color: "#0a0e16" }}>
                 {val.toFixed(3)}
               </div>
               {top && reorder > 0.4 && (
-                <span style={{ position: "absolute", left: (val / 0.32) * BAR_MAX + 18, top: 28, transform: "translateY(-50%)", fontSize: 24, fontWeight: 800, color: `rgb(${HEAT})`, whiteSpace: "nowrap" }}>★ #1</span>
+                <span style={{ position: "absolute", left: (val / 0.32) * BAR_MAX + 18, top: 28, transform: "translateY(-50%)", fontSize: 24, fontWeight: 800, color: colors.highlight, whiteSpace: "nowrap" }}>★ #1</span>
               )}
             </div>
           );

@@ -159,9 +159,9 @@ export const SlideBuild = () => {
               <MiniHeatmap cells={h.cells} cx={x} cy={y - 30} cell={44 * sc + 0.001} gap={3} />
               {/* head label */}
               <div style={{ position: "absolute", left: x, top: y - 150, transform: "translate(-50%,-50%)", fontSize: 22, color: h.name === "noisy" ? colors.textMuted : colors.textSecondary, opacity: (1 - fuse) }}>{h.name}</div>
-              {/* λ₂ tick + weight bar */}
-              <div style={{ position: "absolute", left: x, top: y + 130, transform: "translate(-50%,-50%)", fontFamily: fonts.mono, fontSize: 20, color: `rgb(${HEAT})`, opacity: lambdaIn * (1 - fuse) }}>λ₂ {h.lambda.toFixed(2)}</div>
-              <div style={{ position: "absolute", left: x - 60, top: y + 150, width: 120 * weightsIn * (h.lambda / 0.9), height: 8, transform: "translateY(-50%)", background: `rgb(${HEAT})`, borderRadius: 4, opacity: weightsIn * (1 - fuse) }} />
+              {/* λ₂ tick + weight bar (amber = "stickiness"/importance) */}
+              <div style={{ position: "absolute", left: x, top: y + 130, transform: "translate(-50%,-50%)", fontFamily: fonts.mono, fontSize: 20, color: colors.highlight, opacity: lambdaIn * (1 - fuse) }}>λ₂ {h.lambda.toFixed(2)}</div>
+              <div style={{ position: "absolute", left: x - 60, top: y + 150, width: 120 * weightsIn * (h.lambda / 0.9), height: 8, transform: "translateY(-50%)", background: colors.highlight, borderRadius: 4, opacity: weightsIn * (1 - fuse) }} />
             </div>
           );
         })}
