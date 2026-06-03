@@ -39,6 +39,7 @@ export const registry: SlideEntry[] = [
     durationInFrames: 230,
     // 1) sentence types  2) chased fires lines  3) collapse to heatmap  4) focus row
     stops: [50, 100, 160, 215],
+    transition: "zoomIn", // drilling in from the prelude
   },
   {
     id: "s2-blindspot",
@@ -55,6 +56,7 @@ export const registry: SlideEntry[] = [
     durationInFrames: 400,
     // 1) recall matrix→park + zoom to row  2) Σ=1  3) bars  4) walker hops  5) arrows  6) chain ⇄ matrix
     stops: [50, 110, 160, 250, 310, 388],
+    transition: "zoomIn", // zooming into the matrix/row
   },
   {
     id: "s4-flow",
@@ -87,6 +89,7 @@ export const registry: SlideEntry[] = [
     durationInFrames: 260,
     // 1) square only  2) λ₂ expensive  3) gains scale with structure
     stops: [60, 150, 245],
+    transition: "cut", // clean topic break
   },
   {
     id: "s8-bigidea",

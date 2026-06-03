@@ -1,29 +1,87 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { registry } from "./registry";
 import { useDeckNavigation } from "./useDeckNavigation";
 import { FPS, WIDTH, HEIGHT } from "../constants";
 import { colors, fonts } from "../theme";
+import { easeInOut, lerp, prefersReducedMotion } from "../anim";
+
+type TransType = "zoomIn" | "fade" | "cut";
 
 export const Deck = () => {
   const { slide, stop, mode, seq, next, prev } = useDeckNavigation(registry);
+
+  // Active (incoming) slide player — driven by the scrub effect.
   const playerRef = useRef<PlayerRef>(null);
   const rafRef = useRef<number>(0);
-  // The frame currently shown. We scrub the Player to this via seekTo() — we
-  // never call play(), so there is no browser-autoplay-policy dependency and
-  // playback is fully deterministic (works on load and in the static build).
-  const shownFrameRef = useRef(0);
+  const shownFrameRef = useRef(0); // frame currently scrubbed to on the active slide
+  const lastShownRef = useRef(0); // last frame shown — captured as the exiting freeze-frame
+
+  // Cross-slide transition layer (lives in the Deck DOM, never on the composition timeline).
+  const exitPlayerRef = useRef<PlayerRef>(null);
+  const transRafRef = useRef<number>(0);
+  const prevSlideRef = useRef<number | null>(null);
+  const [exiting, setExiting] = useState<{ slide: number; frame: number } | null>(null);
+  const [transType, setTransType] = useState<TransType>("fade");
+  const [transP, setTransP] = useState(1); // eased 0→1 progress of the active layer's entrance
 
   const entry = registry[slide];
   const targetFrame = entry ? entry.stops[Math.min(stop, entry.stops.length - 1)] : 0;
 
-  // Reset to frame 0 when the slide (and thus the Player instance, via key) changes.
+  // Start a cross-slide transition: animates transP 0→1 (eased), then clears the exiting layer.
+  const startTransition = () => {
+    cancelAnimationFrame(transRafRef.current);
+    const duration = prefersReducedMotion() ? 120 : 420;
+    const startedAt = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - startedAt) / duration);
+      setTransP(easeInOut(t));
+      if (t < 1) {
+        transRafRef.current = requestAnimationFrame(tick);
+      } else {
+        setExiting(null);
+        setTransP(1);
+      }
+    };
+    transRafRef.current = requestAnimationFrame(tick);
+  };
+
+  // Slide change: reset the active scrub to frame 0 and kick off the entrance transition.
   useEffect(() => {
+    const player = playerRef.current;
+    const prevSlide = prevSlideRef.current;
+    prevSlideRef.current = slide;
+
+    // Reset the (remounted) active player to the start of its timeline.
     shownFrameRef.current = 0;
-    playerRef.current?.seekTo(0);
+    player?.seekTo(0);
+
+    if (prevSlide == null || prevSlide === slide) return; // first mount / no change → no transition
+
+    const backward = slide < prevSlide;
+    const type: TransType = backward || prefersReducedMotion()
+      ? "fade"
+      : registry[slide].transition ?? "fade";
+
+    if (type === "cut") {
+      setExiting(null);
+      setTransP(1);
+      return;
+    }
+
+    setTransType(type);
+    setExiting({ slide: prevSlide, frame: lastShownRef.current });
+    setTransP(0);
+    startTransition();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slide]);
 
-  // Realize each transition: tween the frame forward in real time, or seek instantly.
+  // Freeze the exiting layer on its last frame (seek once; never driven).
+  useEffect(() => {
+    if (exiting) exitPlayerRef.current?.seekTo(exiting.frame);
+  }, [exiting]);
+
+  // Scrub the active player toward the current stop (eased), or seek instantly.
   useEffect(() => {
     const player = playerRef.current;
     if (!player) return;
@@ -33,6 +91,7 @@ export const Deck = () => {
     const to = targetFrame;
     if (mode === "seek" || to <= from) {
       shownFrameRef.current = to;
+      lastShownRef.current = to;
       player.seekTo(to);
       return;
     }
@@ -41,8 +100,9 @@ export const Deck = () => {
     const durationMs = ((to - from) / FPS) * 1000;
     const tick = (now: number) => {
       const t = durationMs <= 0 ? 1 : Math.min(1, (now - startedAt) / durationMs);
-      const frame = Math.round(from + (to - from) * t);
+      const frame = Math.round(from + (to - from) * easeInOut(t)); // eased, not linear
       shownFrameRef.current = frame;
+      lastShownRef.current = frame;
       player.seekTo(frame);
       if (t < 1) rafRef.current = requestAnimationFrame(tick);
     };
@@ -50,6 +110,12 @@ export const Deck = () => {
     return () => cancelAnimationFrame(rafRef.current);
     // seq forces this to run on every accepted transition, even to the same stop.
   }, [slide, stop, mode, seq, targetFrame]);
+
+  // Cleanup on unmount.
+  useEffect(() => () => {
+    cancelAnimationFrame(rafRef.current);
+    cancelAnimationFrame(transRafRef.current);
+  }, []);
 
   if (registry.length === 0) {
     return (
@@ -62,23 +128,58 @@ export const Deck = () => {
   const atStart = slide === 0 && stop === 0;
   const atEnd = slide === registry.length - 1 && stop === entry.stops.length - 1;
 
+  // Layer styling for the transition. transP is the active layer's eased entrance progress.
+  const transitioning = exiting != null;
+  const activeStyle: React.CSSProperties = {
+    opacity: transitioning ? transP : 1,
+    transform: transitioning && transType === "zoomIn" ? `scale(${lerp(0.9, 1, transP)})` : "none",
+    transformOrigin: "center",
+  };
+  const exitStyle: React.CSSProperties = {
+    opacity: 1 - transP,
+    transform: transType === "zoomIn" ? `scale(${lerp(1, 1.12, transP)})` : "none",
+    transformOrigin: "center",
+  };
+
   return (
-    <div style={{ width: "100%", height: "100%", position: "relative", background: colors.bg }}>
-      <Player
-        // Remount per slide so each slide's timeline starts clean at frame 0.
-        key={slide}
-        ref={playerRef}
-        component={entry.component}
-        durationInFrames={entry.durationInFrames}
-        fps={FPS}
-        compositionWidth={WIDTH}
-        compositionHeight={HEIGHT}
-        loop={false}
-        controls={false}
-        clickToPlay={false}
-        doubleClickToFullscreen
-        style={{ width: "100%", height: "100%" }}
-      />
+    <div style={{ width: "100%", height: "100%", position: "relative", background: colors.bg, overflow: "hidden" }}>
+      {/* Exiting layer — frozen snapshot of the previous slide (below, never driven) */}
+      {exiting && (
+        <div data-deck-layer="exit" style={{ position: "absolute", inset: 0, ...exitStyle }}>
+          <Player
+            key={`exit-${exiting.slide}`}
+            ref={exitPlayerRef}
+            component={registry[exiting.slide].component}
+            durationInFrames={registry[exiting.slide].durationInFrames}
+            fps={FPS}
+            compositionWidth={WIDTH}
+            compositionHeight={HEIGHT}
+            loop={false}
+            controls={false}
+            clickToPlay={false}
+            style={{ width: "100%", height: "100%" }}
+          />
+        </div>
+      )}
+
+      {/* Active layer — the incoming slide, scrubbed by the driver (on top) */}
+      <div data-deck-layer="active" style={{ position: "absolute", inset: 0, ...activeStyle }}>
+        <Player
+          // Remount per slide so each slide's timeline starts clean at frame 0.
+          key={slide}
+          ref={playerRef}
+          component={entry.component}
+          durationInFrames={entry.durationInFrames}
+          fps={FPS}
+          compositionWidth={WIDTH}
+          compositionHeight={HEIGHT}
+          loop={false}
+          controls={false}
+          clickToPlay={false}
+          doubleClickToFullscreen
+          style={{ width: "100%", height: "100%" }}
+        />
+      </div>
 
       {/* Slide-level progress bar */}
       <div
@@ -90,12 +191,13 @@ export const Deck = () => {
           width: `${((slide + 1) / registry.length) * 100}%`,
           background: colors.accent,
           transition: "width 240ms ease",
+          zIndex: 10,
         }}
       />
 
       {/* Beat dots (only when a slide has more than one stop) */}
       {entry.stops.length > 1 && (
-        <div style={{ position: "absolute", bottom: 26, left: 32, display: "flex", gap: 9 }}>
+        <div style={{ position: "absolute", bottom: 26, left: 32, display: "flex", gap: 9, zIndex: 10 }}>
           {entry.stops.map((_, i) => (
             <span
               key={i}
@@ -121,6 +223,7 @@ export const Deck = () => {
           fontFamily: fonts.sans,
           fontSize: 18,
           fontVariantNumeric: "tabular-nums",
+          zIndex: 10,
         }}
       >
         {slide + 1} / {registry.length} · {entry.title}
@@ -151,4 +254,5 @@ const edgeZone: React.CSSProperties = {
   background: "transparent",
   border: "none",
   appearance: "none",
+  zIndex: 11,
 };
