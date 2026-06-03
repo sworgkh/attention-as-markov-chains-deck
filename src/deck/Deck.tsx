@@ -284,11 +284,8 @@ export const Deck = () => {
             color: colors.text,
           }}
         >
-          <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: colors.accent }}>
-            Paper Presentation
-          </div>
-          <div style={{ fontSize: 56, fontWeight: 800, textAlign: "center", maxWidth: 1200, lineHeight: 1.15 }}>
-            Attention as Discrete-Time Markov Chains
+          <div style={{ fontSize: 84, fontWeight: 800, textAlign: "center", letterSpacing: "-0.02em" }}>
+            Attention, please
           </div>
           <button
             aria-label="Start presentation"
@@ -297,9 +294,9 @@ export const Deck = () => {
               setStarted(true);
             }}
             style={{
-              marginTop: 12,
-              width: 108,
-              height: 108,
+              marginTop: 16,
+              width: 116,
+              height: 116,
               borderRadius: "50%",
               border: `2px solid ${colors.accent}`,
               background: "rgba(91,140,255,0.14)",
@@ -310,11 +307,8 @@ export const Deck = () => {
               boxShadow: `0 0 40px ${colors.accentGlow}`,
             }}
           >
-            <span style={{ fontSize: 44, marginLeft: 8, lineHeight: 1 }}>▶</span>
+            <span style={{ fontSize: 48, marginLeft: 8, lineHeight: 1 }}>▶</span>
           </button>
-          <div style={{ fontSize: 18, color: colors.textMuted }}>
-            click play or press <kbd style={{ color: colors.textSecondary }}>→</kbd> · then arrows to navigate
-          </div>
         </div>
       )}
     </div>
