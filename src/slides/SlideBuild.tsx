@@ -130,13 +130,26 @@ export const SlideBuild = () => {
             opacity: zoom * (1 - heatIn),
           }}
         />
-        {/* Q/K/V → softmax (fades as the heatmap forms) */}
+        {/* Q/K/V → softmax — each letter reveals in turn with what it is (fades as the heatmap forms) */}
         <div style={{ position: "absolute", inset: 0, opacity: qkvIn * (1 - heatIn), display: "grid", placeItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 30, transform: "translateY(-10px)" }}>
-            {["Q", "K", "V"].map((s) => (
-              <div key={s} style={{ width: 58, height: 150, borderRadius: 10, background: colors.surfaceRaised, border: `1px solid ${colors.border}`, display: "grid", placeItems: "center", fontFamily: fonts.mono, fontSize: 28, fontWeight: 700, color: colors.textSecondary }}>{s}</div>
-            ))}
-            <div style={{ fontFamily: fonts.mono, fontSize: 26, color: colors.textSecondary }}>QKᵀ→<span style={{ color: `rgb(${HEAT})` }}>softmax</span>→</div>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 40, transform: "translateY(-6px)" }}>
+            {[
+              { l: "Q", w: "query", g: "what a token looks for" },
+              { l: "K", w: "key", g: "what each token offers" },
+              { l: "V", w: "value", g: "what it passes on" },
+            ].map((it, i) => {
+              const a = clampI(frame, [172 + i * 17, 172 + i * 17 + 26], [0, 1]);
+              return (
+                <div key={it.l} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: 150, opacity: a, transform: `translateY(${(1 - a) * 16}px)` }}>
+                  <div style={{ width: 64, height: 140, borderRadius: 10, background: "rgba(91,140,255,0.12)", border: `1px solid rgb(${HEAT})`, display: "grid", placeItems: "center", fontFamily: fonts.mono, fontSize: 36, fontWeight: 800, color: `rgb(${HEAT})` }}>{it.l}</div>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: colors.text }}>{it.w}</div>
+                  <div style={{ fontSize: 17, color: colors.textMuted, textAlign: "center", lineHeight: 1.3 }}>{it.g}</div>
+                </div>
+              );
+            })}
+            <div style={{ alignSelf: "center", marginTop: 50, fontFamily: fonts.mono, fontSize: 26, color: colors.textSecondary, opacity: clampI(frame, [224, 244], [0, 1]) }}>
+              → Q·Kᵀ → <span style={{ color: `rgb(${HEAT})` }}>softmax</span>
+            </div>
           </div>
         </div>
 

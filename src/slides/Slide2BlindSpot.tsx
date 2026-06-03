@@ -1,6 +1,7 @@
 import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
 import { colors, fonts, type } from "../theme";
-import { TOKENS } from "../data/toyMatrix";
+import { TOKENS, ATTENTION } from "../data/toyMatrix";
+import { MiniHeatmap } from "../components/MiniHeatmap";
 
 /**
  * Slide 2 — "The blind spot" (PageRank detour).
@@ -338,70 +339,32 @@ export const Slide2BlindSpot = () => {
   );
 };
 
-/** Beat 4: a compact token graph that fades in as the web graph fades out. */
+/**
+ * Beat 5: the web graph resolves into our token ATTENTION MATRIX — at the exact
+ * position/size the walk opens on, so PageRank hands off to the walk as a
+ * seamless grid→grid (the chain itself appears once, in the walk).
+ */
 const TokenBridge = ({ p }: { p: number }) => {
   if (p <= 0) return null;
-  const cx = 960;
-  const cy = 520;
-  const R = 240;
-  const pos = TOKENS.map((_, i) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / TOKENS.length;
-    return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
-  });
-  // a few attention edges to hint the chain
-  const links: Array<[number, number]> = [
-    [2, 1],
-    [2, 4],
-    [4, 1],
-    [1, 2],
-  ];
+  const TOKS = TOKENS.map((t) => t.text);
   return (
     <div style={{ position: "absolute", inset: 0, opacity: p }}>
-      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
-        {links.map(([a, b], i) => (
-          <line
-            key={i}
-            x1={pos[a].x}
-            y1={pos[a].y}
-            x2={pos[b].x}
-            y2={pos[b].y}
-            stroke={colors.accent}
-            strokeWidth={2.5}
-            opacity={0.5}
-          />
-        ))}
-      </svg>
-      {TOKENS.map((t, i) => (
-        <div
-          key={i}
-          style={{
-            position: "absolute",
-            left: pos[i].x,
-            top: pos[i].y,
-            transform: "translate(-50%, -50%)",
-            padding: "10px 20px",
-            borderRadius: 14,
-            background: "rgba(91,140,255,0.14)",
-            border: `2px solid ${colors.accent}`,
-            color: colors.text,
-            fontWeight: 700,
-            fontSize: 28,
-          }}
-        >
-          {t.text}
-        </div>
-      ))}
+      <MiniHeatmap cells={ATTENTION} cx={620} cy={560} cell={78} outline rowLabels={TOKS} colLabels={TOKS} highlightRow={2} />
       <div
         style={{
           position: "absolute",
-          bottom: 120,
-          width: "100%",
-          textAlign: "center",
+          left: 1180,
+          top: 560,
+          transform: "translateY(-50%)",
+          width: 560,
           fontSize: type.h3,
           color: colors.textSecondary,
+          lineHeight: 1.45,
         }}
       >
-        Pages or tokens — importance is <span style={{ color: colors.highlight, fontWeight: 700 }}>recursive</span>.
+        Pages or tokens — the same <span style={{ color: colors.highlight, fontWeight: 700 }}>recursive</span> importance.
+        <br />
+        And here's our token attention matrix.
       </div>
     </div>
   );
