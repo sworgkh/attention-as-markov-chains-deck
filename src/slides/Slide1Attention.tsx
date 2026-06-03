@@ -42,6 +42,9 @@ export const Slide1Attention = () => {
   const frame = useCurrentFrame();
 
   // Beat progress values
+  // Opening heatmap (matches the prelude's final frame) — held, then recedes
+  // as the sentence types in. This is the 0.5→1 magic-move handoff.
+  const introHeat = clampInterp(frame, [14, 40], [1, 0]);
   const headlineIn = clampInterp(frame, [2, 22], [0, 1]);
   const chasedGlow = clampInterp(frame, [55, 72], [0, 1]);
   const linesIn = clampInterp(frame, [60, 95], [0, 1]);
@@ -75,6 +78,29 @@ export const Slide1Attention = () => {
         }}
       >
         What is attention, really?
+      </div>
+
+      {/* Opening heatmap (canonical geometry) — the frame the prelude zoomed to.
+          Held briefly, then recedes as the sentence types in. */}
+      <div style={{ position: "absolute", inset: 0, opacity: introHeat }}>
+        {ATTENTION.map((row, i) =>
+          row.map((v, j) => (
+            <div
+              key={`ih-${i}-${j}`}
+              style={{
+                position: "absolute",
+                left: COL_X(j),
+                top: ROW_Y(i),
+                width: CELL,
+                height: CELL,
+                transform: "translate(-50%, -50%)",
+                borderRadius: 12,
+                background: `rgba(91,140,255,${cellAlpha(v)})`,
+                border: `2px solid ${i === FEATURED_ROW ? colors.accent : colors.border}`,
+              }}
+            />
+          )),
+        )}
       </div>
 
       {/* Attention lines from `chased` (beat 2), arcs above the sentence */}

@@ -37,9 +37,10 @@ export const registry: SlideEntry[] = [
     title: "Who looks at whom?",
     component: Slide1Attention,
     durationInFrames: 230,
-    // 1) sentence types  2) chased fires lines  3) collapse to heatmap  4) focus row
-    stops: [50, 100, 160, 215],
-    transition: "zoomIn", // drilling in from the prelude
+    // 0) opens on the prelude's heatmap (held)  1) sentence types  2) chased fires lines
+    //  3) collapse to heatmap  4) focus row
+    stops: [8, 50, 100, 160, 215],
+    transition: "zoomIn", // drilling in from the prelude — magic-move via matched heatmap
   },
   {
     id: "s2-blindspot",

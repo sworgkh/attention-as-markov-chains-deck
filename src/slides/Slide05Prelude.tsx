@@ -40,6 +40,9 @@ export const Slide05Prelude = () => {
   const diagramFade = 1 - clampI(frame, [196, 224], [0, 1]);
   const detailIn = clampI(frame, [202, 236], [0, 1]);
   const heatFill = clampI(frame, [216, 250], [0, 1]);
+  // Final beat: the heatmap migrates to the canonical centered position/size so
+  // Slide 1 can open on exactly this frame (the 0.5→1 magic-move).
+  const finalHeat = clampI(frame, [238, 262], [0, 1]);
 
   const captions: Array<{ text: string; win: number[] }> = [
     { text: "Inside the machine.", win: [6, 24, 56, 70] },
@@ -155,7 +158,7 @@ export const Slide05Prelude = () => {
       </div>
 
       {/* ---- Detail: Q·Kᵀ → softmax → heatmap (dissolved in after the zoom) ---- */}
-      <div style={{ position: "absolute", inset: 0, opacity: detailIn, display: "grid", placeItems: "center" }}>
+      <div style={{ position: "absolute", inset: 0, opacity: detailIn * (1 - finalHeat), display: "grid", placeItems: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
           {/* Q K V */}
           <div style={{ display: "flex", gap: 16 }}>
@@ -186,6 +189,31 @@ export const Slide05Prelude = () => {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Final canonical heatmap (center 960,672 · cell 92) — the exact frame
+          Slide 1 opens on, enabling the 0.5→1 magic-move. */}
+      <div
+        style={{
+          position: "absolute",
+          left: 960,
+          top: 672,
+          transform: "translate(-50%, -50%)",
+          opacity: finalHeat,
+          display: "grid",
+          gridTemplateColumns: "repeat(5, 92px)",
+          gridAutoRows: "92px",
+          gap: 6,
+        }}
+      >
+        {ATTENTION.map((row, i) =>
+          row.map((v, j) => (
+            <div
+              key={`fh-${i}-${j}`}
+              style={{ width: 92, height: 92, borderRadius: 11, background: `rgba(91,140,255,${cellAlpha(v)})`, border: `1px solid ${colors.border}` }}
+            />
+          )),
+        )}
       </div>
     </AbsoluteFill>
   );
