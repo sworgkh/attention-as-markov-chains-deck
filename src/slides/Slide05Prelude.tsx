@@ -3,13 +3,13 @@ import { colors, fonts, type } from "../theme";
 import { TOKENS, ATTENTION } from "../data/toyMatrix";
 
 /**
- * Slide 0.5 — Prelude: "Where attention lives".
- * Orients the audience: the whole transformer stack, then a camera push-in to
- * one attention sub-layer, resolving into the attention-matrix heatmap that
- * Slide 1 opens on.
+ * Slide 0.5 — Prelude: "Where attention lives" (horizontal).
+ * Orients the audience: the whole transformer stack laid out left→right, then a
+ * camera push-in to one attention sub-layer, resolving into the attention-matrix
+ * heatmap that Slide 1 opens on.
  *
  * Beats:
- *  1) the stack builds (tokens → blocks → output)
+ *  1) the stack builds (tokens left → blocks → prediction right)
  *  2) one attention sub-layer glows ("attention, then feed-forward")
  *  3) camera pushes in toward it
  *  4) Q·Kᵀ → softmax → the attention heatmap (hands off to Slide 1)
@@ -18,16 +18,18 @@ import { TOKENS, ATTENTION } from "../data/toyMatrix";
 const clampI = (f: number, r: number[], o: number[]) =>
   interpolate(f, r, o, { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 const cellAlpha = (v: number) => clampI(v, [0, 0.6], [0.06, 1]);
-
-const XC = 760; // stack center x
-const BLOCK_W = 380;
-const N_BLOCKS = 4;
-const FOCUS = 1; // which block's attention sub-layer we zoom into
-const blockTop = (b: number) => 730 - b * 160;
-const BLOCK_H = 120;
-const attnCenterY = (b: number) => blockTop(b) + BLOCK_H * 0.72;
-const ZOOM_ORIGIN = { x: XC, y: attnCenterY(FOCUS) };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+const N_BLOCKS = 5;
+const BLOCK_W = 150;
+const BLOCK_GAP = 44;
+const BLOCK_X = (i: number) => 360 + i * (BLOCK_W + BLOCK_GAP); // left→right
+const BLOCK_TOP = 392;
+const BLOCK_H = 320;
+const ATTN_H = 150; // attention sub-layer height (top of each block)
+const FOCUS = 2; // which block's attention sub-layer we zoom into
+const SPINE_Y = BLOCK_TOP + BLOCK_H / 2;
+const ZOOM_ORIGIN = { x: BLOCK_X(FOCUS) + BLOCK_W / 2, y: BLOCK_TOP + ATTN_H / 2 };
 
 export const Slide05Prelude = () => {
   const frame = useCurrentFrame();
@@ -59,13 +61,13 @@ export const Slide05Prelude = () => {
         const [a, b, cc, d] = c.win;
         const op = Math.min(clampI(frame, [a, b], [0, 1]), clampI(frame, [cc, d], [1, 0]));
         return (
-          <div key={i} style={{ position: "absolute", top: 90, width: "100%", textAlign: "center", padding: "0 160px", fontSize: type.h3, fontWeight: 700, opacity: op, zIndex: 10 }}>
+          <div key={i} style={{ position: "absolute", top: 110, width: "100%", textAlign: "center", padding: "0 160px", fontSize: type.h3, fontWeight: 700, opacity: op, zIndex: 10 }}>
             {c.text}
           </div>
         );
       })}
 
-      {/* ---- The transformer stack (zoomed by the camera) ---- */}
+      {/* ---- The transformer stack, laid out left→right (zoomed by the camera) ---- */}
       <div
         style={{
           position: "absolute",
@@ -77,72 +79,78 @@ export const Slide05Prelude = () => {
       >
         <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
           <defs>
-            <marker id="up" markerWidth="10" markerHeight="10" refX="5" refY="2.5" orient="auto" markerUnits="strokeWidth">
-              <path d="M0,5 L5,0 L10,5 Z" fill={colors.textMuted} />
+            <marker id="right" markerWidth="10" markerHeight="10" refX="5" refY="2.5" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L5,2.5 L0,5 Z" fill={colors.textMuted} />
             </marker>
           </defs>
-          {/* spine arrow */}
-          <line x1={XC} y1={930} x2={XC} y2={245} stroke={colors.border} strokeWidth={3} markerEnd="url(#up)" opacity={0.6} />
+          {/* flow arrow, left → right */}
+          <line x1={250} y1={SPINE_Y} x2={1660} y2={SPINE_Y} stroke={colors.border} strokeWidth={3} markerEnd="url(#right)" opacity={0.6} />
         </svg>
 
-        {/* tokens at the bottom */}
+        {/* tokens at the left */}
         {TOKENS.map((t, i) => (
           <div
             key={i}
             style={{
               position: "absolute",
-              left: 500 + i * 130,
-              top: 945,
-              transform: "translate(-50%, -50%)",
-              padding: "8px 14px",
+              left: 170,
+              top: BLOCK_TOP + 8 + i * 60,
+              transform: "translate(-50%, 0)",
+              width: 120,
+              height: 48,
               borderRadius: 10,
               background: colors.surfaceRaised,
               border: `1px solid ${colors.border}`,
+              display: "grid",
+              placeItems: "center",
               fontSize: 22,
               fontWeight: 600,
+              color: colors.textSecondary,
             }}
           >
             {t.text}
           </div>
         ))}
-        <div style={{ position: "absolute", left: XC, top: 998, transform: "translate(-50%,-50%)", fontSize: type.caption, color: colors.textMuted }}>
+        <div style={{ position: "absolute", left: 170, top: BLOCK_TOP + BLOCK_H + 24, transform: "translate(-50%,-50%)", fontSize: type.caption, color: colors.textMuted }}>
           tokens in
         </div>
 
-        {/* blocks */}
+        {/* blocks, left → right */}
         {Array.from({ length: N_BLOCKS }).map((_, b) => {
-          const top = blockTop(b);
           const isFocus = b === FOCUS;
           return (
-            <div key={b} style={{ position: "absolute", left: XC - BLOCK_W / 2, top, width: BLOCK_W, height: BLOCK_H, borderRadius: 14, background: colors.surface, border: `1px solid ${colors.border}`, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-              {/* feed-forward (top) */}
-              <div style={{ flex: 1, display: "grid", placeItems: "center", color: colors.textSecondary, fontSize: 20, borderBottom: `1px solid ${colors.border}` }}>
-                feed-forward
-              </div>
-              {/* attention (bottom) — glows on the focus block */}
+            <div key={b} style={{ position: "absolute", left: BLOCK_X(b), top: BLOCK_TOP, width: BLOCK_W, height: BLOCK_H, borderRadius: 14, overflow: "hidden", border: `1px solid ${colors.border}` }}>
+              {/* attention sub-layer (top) — glows on the focus block */}
               <div
                 style={{
-                  flex: 1,
+                  height: ATTN_H,
                   display: "grid",
                   placeItems: "center",
-                  fontSize: 20,
-                  fontWeight: isFocus ? 700 : 400,
+                  fontSize: 19,
+                  fontWeight: isFocus ? 700 : 500,
                   color: isFocus
                     ? `rgb(${Math.round(lerp(154, 91, glow))}, ${Math.round(lerp(164, 140, glow))}, ${Math.round(lerp(178, 255, glow))})`
                     : colors.textSecondary,
-                  background: isFocus ? `rgba(91,140,255,${0.14 * glow})` : "transparent",
-                  boxShadow: isFocus && glow > 0.1 ? `inset 0 0 ${glow * 26}px ${colors.accentGlow}` : "none",
+                  background: isFocus ? `rgba(91,140,255,${0.12 + 0.22 * glow})` : "rgba(91,140,255,0.10)",
+                  boxShadow: isFocus && glow > 0.1 ? `inset 0 0 ${glow * 28}px ${colors.accentGlow}` : "none",
+                  borderBottom: `1px solid ${colors.border}`,
                 }}
               >
                 attention
+              </div>
+              {/* feed-forward sub-layer (bottom) */}
+              <div style={{ height: BLOCK_H - ATTN_H, display: "grid", placeItems: "center", color: colors.textMuted, fontSize: 16, background: colors.surface }}>
+                feed-forward
               </div>
             </div>
           );
         })}
 
-        {/* output at the top */}
-        <div style={{ position: "absolute", left: XC, top: 200, transform: "translate(-50%,-50%)", padding: "10px 20px", borderRadius: 10, background: colors.surfaceRaised, border: `1px solid ${colors.border}`, fontSize: 22, fontWeight: 600 }}>
-          prediction
+        {/* prediction at the right */}
+        <div style={{ position: "absolute", left: 1640, top: SPINE_Y, transform: "translate(-50%,-50%)", textAlign: "center" }}>
+          <div style={{ padding: "10px 20px", borderRadius: 10, background: "rgba(255,180,84,0.16)", border: `1px solid ${colors.highlight}`, fontSize: 22, fontWeight: 600, color: colors.highlight }}>
+            prediction
+          </div>
         </div>
       </div>
 
